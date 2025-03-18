@@ -1,7 +1,9 @@
 const Loading = () => {
   return (
-    <div>loading</div>
-  )
-}
+    <section className="loading">
+      <div></div>
+    </section>
+  );
+};
 
-export default Loading
+export default Loading;
