@@ -20,6 +20,19 @@
       }
     }
 
+    > div > a {
+      @include flex;
+      height: 2rem;
+      width: 2rem;
+      border: 1.5px solid rgb(180, 178, 178);
+      border-radius: 100%;
+      background-color: rgb(255, 255, 255);
+      cursor: pointer;
+      &:hover {
+        background-color: rgba(235, 231, 231, 0.783);
+      }
+    }
+
     > div {
       @include flex;
       position: relative;
