@@ -1,7 +1,8 @@
 import express from "express";
+import { newUser } from "../controllers/user";
 
-const app: express.Router();
+const app = express.Router();
 
-app.post("/new")
+app.post("/new", newUser);
 
 export default app;
