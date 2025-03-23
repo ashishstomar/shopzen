@@ -1,0 +1,22 @@
+import { Request, Response, NextFunction } from "express";
+import { ControllerType } from "../types/types";
+import ErrorHandler from "../utils/utility-class";
+
+export const errorMiddleware = (
+  err: ErrorHandler,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  err.message ||= "Internal Server Error";
+  return res.status(400).json({
+    success: false,
+    message: err.message,
+  });
+};
+
+export const TryCatch = (func: ControllerType) => {
+  return (req: Response, res: Response, next: NextFunction) => {
+    return Promise.resolve(func(req, res, next)).catch(next);
+  };
+};

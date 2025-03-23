@@ -5,6 +5,7 @@ import express from "express";
 // Routes Importing
 import userRoute from "./routes/user.js";
 import { dbConnect } from "./utils/features.js";
+import { errorMiddleware } from "./middlewares/error.js";
 
 //db connect
 dbConnect();
@@ -20,6 +21,8 @@ app.get("/", (req, res) => {
 
 // Using Routes
 app.use("/api/v1/user", userRoute);
+
+app.use(errorMiddleware);
 
 app.listen(port, () => {
   console.log(`Server is working on http://localhost:${port}`);
