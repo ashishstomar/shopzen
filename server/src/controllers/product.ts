@@ -8,7 +8,8 @@ import {
 } from "../types/types";
 import ErrorHandler from "../utils/utility-class";
 import { rm } from "fs";
-import { faker } from "@faker-js/faker";
+import { nodeCache } from "../app";
+// import { faker } from "@faker-js/faker";
 
 export const newProduct = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
@@ -41,7 +42,15 @@ export const newProduct = TryCatch(
 
 export const getLatestProducts = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
-    const products = await Product.find({}).sort({ createdAt: -1 }).limit(5);
+    let products = [];
+
+    if (nodeCache.has("latest-products")) {
+      products = JSON.parse(nodeCache.get("latest-products")!);
+    } else {
+      products = await Product.find({}).sort({ createdAt: -1 }).limit(5);
+
+      nodeCache.set("latest-products", JSON.stringify(products));
+    }
 
     return res.status(201).json({
       success: true,
@@ -52,7 +61,15 @@ export const getLatestProducts = TryCatch(
 
 export const getCategories = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
-    const categories = await Product.distinct("category");
+    let categories;
+
+    if (nodeCache.has("categories")) {
+      categories = JSON.parse(nodeCache.get("categories")!);
+    } else {
+      categories = await Product.distinct("category");
+
+      nodeCache.set("categories", JSON.stringify(categories));
+    }
 
     return res.status(201).json({
       success: true,
@@ -63,7 +80,15 @@ export const getCategories = TryCatch(
 
 export const getAdminProducts = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
-    const products = await Product.find({}).sort({ createdAt: -1 });
+    let products;
+
+    if (nodeCache.has("allProducts")) {
+      products = JSON.parse(nodeCache.get("allProducts")!);
+    } else {
+      products = await Product.find({}).sort({ createdAt: -1 });
+
+      nodeCache.set("allProducts", JSON.stringify(products));
+    }
 
     return res.status(201).json({
       success: true,
@@ -73,10 +98,17 @@ export const getAdminProducts = TryCatch(
 );
 
 export const getProduct = TryCatch(async (req, res, next) => {
+  let product;
   const id = req.params.id;
-  const product = await Product.findById(id);
 
-  if (!product) return next(new ErrorHandler("Product Not Found", 404));
+  if (nodeCache.has(`product-${id}`)) {
+    product = JSON.parse(nodeCache.get(`product-${id}`)!);
+  } else {
+    product = await Product.findById(id);
+    if (!product) return next(new ErrorHandler("Product Not Found", 404));
+    nodeCache.set(`product-${id}`, JSON.stringify(product));
+  }
+
   return res.status(201).json({
     success: true,
     product,
@@ -174,41 +206,41 @@ export const getAllProducts = TryCatch(
   }
 );
 
-const generateRandomProducts = async (count: number = 10) => {
-  const products = [];
+// const generateRandomProducts = async (count: number = 10) => {
+//   const products = [];
 
-  for (let i = 0; i < count; i++) {
-    const product = {
-      name: faker.commerce.productName(),
-      photo: "uploads\\170ca91e-1b74-4d74-813c-30ef840d58bf.jpeg",
-      price: faker.commerce.price({ min: 1500, max: 80000, dec: 0 }),
-      stock: faker.commerce.price({ min: 0, max: 100, dec: 0 }),
-      category: faker.commerce.department(),
-      createdAt: new Date(faker.date.past()),
-      updated: new Date(faker.date.recent()),
-      __v: 0,
-    };
+//   for (let i = 0; i < count; i++) {
+//     const product = {
+//       name: faker.commerce.productName(),
+//       photo: "uploads\\170ca91e-1b74-4d74-813c-30ef840d58bf.jpeg",
+//       price: faker.commerce.price({ min: 1500, max: 80000, dec: 0 }),
+//       stock: faker.commerce.price({ min: 0, max: 100, dec: 0 }),
+//       category: faker.commerce.department(),
+//       createdAt: new Date(faker.date.past()),
+//       updated: new Date(faker.date.recent()),
+//       __v: 0,
+//     };
 
-    products.push(product);
-  }
+//     products.push(product);
+//   }
 
-  await Product.create(products);
+//   await Product.create(products);
 
-  console.log({ success: true });
-};
+//   console.log({ success: true });
+// };
 
-generateRandomProducts(40);
+// generateRandomProducts(40);
 
-//delete faker data
-const deleteRandomProducts = async (count: number = 10) => {
-  const products = await Product.find({}).skip(3);
+// //delete faker data
+// const deleteRandomProducts = async (count: number = 10) => {
+//   const products = await Product.find({}).skip(3);
 
-  for (let i = 0; i < products.length; i++) {
-    const product = products[i];
-    await product.deleteOne();
-  }
+//   for (let i = 0; i < products.length; i++) {
+//     const product = products[i];
+//     await product.deleteOne();
+//   }
 
-  console.log({ success: true });
-};
+//   console.log({ success: true });
+// };
 
-deleteRandomProducts(37);
+// deleteRandomProducts(37);
