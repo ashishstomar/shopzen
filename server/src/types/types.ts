@@ -21,3 +21,20 @@ export interface NewProductRequestBody {
   stock: number;
   category: string;
 }
+
+export type SearchReqQuery = {
+  search?: string;
+  price?: string;
+  category?: string;
+  sort?: string;
+  page?: string;
+};
+
+export interface baseQuery {
+  name?: {
+    $regex: string;
+    $options: "i";
+  };
+  price?: { $lte: number };
+  category?: string;
+}
