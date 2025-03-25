@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { getLatestProducts, newProduct } from "../controllers/product.js";
+import {
+  getCategories,
+  getLatestProducts,
+  newProduct,
+} from "../controllers/product.js";
 import { forAdmin } from "../middlewares/auth.js";
 import { singleUpload } from "../middlewares/multer.js";
 
@@ -10,5 +14,8 @@ app.post("/new", forAdmin, singleUpload, newProduct);
 
 //get last 10 latest products - /api/v1/product/latest
 app.get("/latest", getLatestProducts);
+
+//get all unique product categories (user) - /api/v1/product/categories
+app.get("/categories", getCategories);
 
 export default app;

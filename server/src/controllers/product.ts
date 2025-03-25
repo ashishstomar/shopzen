@@ -44,3 +44,14 @@ export const getLatestProducts = TryCatch(
     });
   }
 );
+
+export const getCategories = TryCatch(
+  async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
+    const categories = await Product.distinct("category");
+
+    return res.status(201).json({
+      success: true,
+      categories,
+    });
+  }
+);
