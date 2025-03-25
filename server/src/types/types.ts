@@ -38,3 +38,9 @@ export interface baseQuery {
   price?: { $lte: number };
   category?: string;
 }
+
+export type CacheInvalidateType = {
+  product?: boolean;
+  order?: boolean;
+  admin?: boolean;
+};

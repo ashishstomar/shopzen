@@ -9,36 +9,8 @@ import {
 import ErrorHandler from "../utils/utility-class";
 import { rm } from "fs";
 import { nodeCache } from "../app";
+import { cacheInvalidate } from "../utils/features";
 // import { faker } from "@faker-js/faker";
-
-export const newProduct = TryCatch(
-  async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
-    const { name, price, stock, category } = req.body;
-    const photo = req.file;
-
-    if (!photo) return next(new ErrorHandler("Please add Photo", 400));
-
-    if (!name || !price || !stock || !category) {
-      rm(photo.path, () => {
-        console.log("deleted");
-      });
-      return next(new ErrorHandler("Please enter all fields", 400));
-    }
-
-    await Product.create({
-      name,
-      price,
-      stock,
-      category: category.toLowerCase(),
-      photo: photo.path,
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: "Product Created Successfully",
-    });
-  }
-);
 
 export const getLatestProducts = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
@@ -115,6 +87,37 @@ export const getProduct = TryCatch(async (req, res, next) => {
   });
 });
 
+export const newProduct = TryCatch(
+  async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
+    const { name, price, stock, category } = req.body;
+    const photo = req.file;
+
+    if (!photo) return next(new ErrorHandler("Please add Photo", 400));
+
+    if (!name || !price || !stock || !category) {
+      rm(photo.path, () => {
+        console.log("deleted");
+      });
+      return next(new ErrorHandler("Please enter all fields", 400));
+    }
+
+    await Product.create({
+      name,
+      price,
+      stock,
+      category: category.toLowerCase(),
+      photo: photo.path,
+    });
+
+    await cacheInvalidate({ product: true });
+
+    return res.status(201).json({
+      success: true,
+      message: "Product Created Successfully",
+    });
+  }
+);
+
 export const updateProduct = TryCatch(async (req, res, next) => {
   const { id } = req.params;
 
@@ -139,6 +142,8 @@ export const updateProduct = TryCatch(async (req, res, next) => {
 
   await product.save();
 
+  await cacheInvalidate({ product: true });
+
   return res.status(200).json({
     success: true,
     message: "Product Updated Successfully",
@@ -154,6 +159,8 @@ export const deleteProduct = TryCatch(async (req, res, next) => {
     console.log("Product Photo Deleted");
   });
   await Product.deleteOne();
+
+  await cacheInvalidate({ product: true });
 
   return res.status(201).json({
     success: true,
