@@ -1,11 +1,12 @@
 import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
+import { dbConnect } from "./utils/features.js";
+import { errorMiddleware } from "./middlewares/error.js";
 
 // Routes Importing
 import userRoute from "./routes/user.js";
-import { dbConnect } from "./utils/features.js";
-import { errorMiddleware } from "./middlewares/error.js";
+import productRoute from "./routes/product.js";
 
 //db connect
 dbConnect();
@@ -21,7 +22,9 @@ app.get("/", (req, res) => {
 
 // Using Routes
 app.use("/api/v1/user", userRoute);
+app.use("/api/v1/product", productRoute);
 
+app.use("/uploads", express.static("uploads"));
 app.use(errorMiddleware);
 
 app.listen(port, () => {
