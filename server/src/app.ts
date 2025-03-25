@@ -1,22 +1,29 @@
-import dotenv from "dotenv";
-dotenv.config();
 import express from "express";
 import { dbConnect } from "./utils/features.js";
 import { errorMiddleware } from "./middlewares/error.js";
 import NodeCache from "node-cache";
+import dotenv from "dotenv";
+import morgan from "morgan";
+
 // Routes Importing
 import userRoute from "./routes/user.js";
 import productRoute from "./routes/product.js";
+import OrderRoute from "./routes/order.js";
 
+dotenv.config({
+  path: "./.env",
+});
 //db connect
-dbConnect();
+const MongoURI = process.env.MONGO_URI || "";
+dbConnect(MongoURI);
 
 export const nodeCache = new NodeCache();
 
-const port = 8080;
+const port = process.env.PORT || 8080;
 const app = express();
 
 app.use(express.json());
+app.use(morgan("dev"));
 
 app.get("/", (req, res) => {
   res.send("API Working with ");

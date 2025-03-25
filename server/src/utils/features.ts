@@ -2,9 +2,8 @@ import mongoose from "mongoose";
 import { CacheInvalidateType } from "../types/types";
 import { nodeCache } from "../app";
 import { Product } from "../models/product";
-const mongoURI: string = process.env.MONGO_URI || "";
 
-export const dbConnect = () => {
+export const dbConnect = (mongoURI: string) => {
   mongoose
     .connect(mongoURI, {
       dbName: "ShopZen",
