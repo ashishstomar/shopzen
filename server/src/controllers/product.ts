@@ -8,6 +8,7 @@ import {
 } from "../types/types";
 import ErrorHandler from "../utils/utility-class";
 import { rm } from "fs";
+import { faker } from "@faker-js/faker";
 
 export const newProduct = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
@@ -172,3 +173,42 @@ export const getAllProducts = TryCatch(
     });
   }
 );
+
+const generateRandomProducts = async (count: number = 10) => {
+  const products = [];
+
+  for (let i = 0; i < count; i++) {
+    const product = {
+      name: faker.commerce.productName(),
+      photo: "uploads\\170ca91e-1b74-4d74-813c-30ef840d58bf.jpeg",
+      price: faker.commerce.price({ min: 1500, max: 80000, dec: 0 }),
+      stock: faker.commerce.price({ min: 0, max: 100, dec: 0 }),
+      category: faker.commerce.department(),
+      createdAt: new Date(faker.date.past()),
+      updated: new Date(faker.date.recent()),
+      __v: 0,
+    };
+
+    products.push(product);
+  }
+
+  await Product.create(products);
+
+  console.log({ success: true });
+};
+
+generateRandomProducts(40);
+
+//delete faker data
+const deleteRandomProducts = async (count: number = 10) => {
+  const products = await Product.find({}).skip(3);
+
+  for (let i = 0; i < products.length; i++) {
+    const product = products[i];
+    await product.deleteOne();
+  }
+
+  console.log({ success: true });
+};
+
+deleteRandomProducts(37);
