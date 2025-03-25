@@ -1,9 +1,12 @@
 import { Router } from "express";
 import {
+  deleteProduct,
   getAdminProducts,
   getCategories,
   getLatestProducts,
+  getProduct,
   newProduct,
+  updateProduct,
 } from "../controllers/product.js";
 import { forAdmin } from "../middlewares/auth.js";
 import { singleUpload } from "../middlewares/multer.js";
@@ -21,5 +24,12 @@ app.get("/categories", getCategories);
 
 //get all latest products (admin) - /api/v1/product/admin/products
 app.get("/admin-products", forAdmin, getAdminProducts);
+
+//get, update, delete product
+app
+  .route("/:id")
+  .get(getProduct)
+  .put(forAdmin, singleUpload, updateProduct)
+  .delete(forAdmin, deleteProduct);
 
 export default app;

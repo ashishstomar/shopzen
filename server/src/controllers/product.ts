@@ -66,3 +66,60 @@ export const getAdminProducts = TryCatch(
     });
   }
 );
+
+export const getProduct = TryCatch(async (req, res, next) => {
+  const id = req.params.id;
+  const product = await Product.findById(id);
+
+  if (!product) return next(new ErrorHandler("Product Not Found", 404));
+  return res.status(201).json({
+    success: true,
+    product,
+  });
+});
+
+export const updateProduct = TryCatch(async (req, res, next) => {
+  const { id } = req.params;
+
+  const { name, price, stock, category } = req.body;
+  const photo = req.file;
+
+  const product = await Product.findById(id);
+
+  if (!product) return next(new ErrorHandler("Product ID Not Found", 404));
+
+  if (photo) {
+    rm(product.photo, () => {
+      console.log("Old Photo deleted");
+    });
+    product.photo = photo.path;
+  }
+
+  if (name) product.name = name;
+  if (price) product.price = price;
+  if (category) product.category = category;
+  if (stock) product.stock = stock;
+
+  await product.save();
+
+  return res.status(200).json({
+    success: true,
+    message: "Product Updated Successfully",
+  });
+});
+
+export const deleteProduct = TryCatch(async (req, res, next) => {
+  const id = req.params.id;
+  const product = await Product.findById(id);
+  if (!product) return next(new ErrorHandler("Product Not Found", 404));
+
+  rm(product.photo, () => {
+    console.log("Product Photo Deleted");
+  });
+  await Product.deleteOne();
+
+  return res.status(201).json({
+    success: true,
+    message: "Product deleted successfully",
+  });
+});
