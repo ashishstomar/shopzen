@@ -55,3 +55,14 @@ export const getCategories = TryCatch(
     });
   }
 );
+
+export const getAdminProducts = TryCatch(
+  async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
+    const products = await Product.find({}).sort({ createdAt: -1 });
+
+    return res.status(201).json({
+      success: true,
+      products,
+    });
+  }
+);

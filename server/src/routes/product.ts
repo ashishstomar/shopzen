@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getAdminProducts,
   getCategories,
   getLatestProducts,
   newProduct,
@@ -17,5 +18,8 @@ app.get("/latest", getLatestProducts);
 
 //get all unique product categories (user) - /api/v1/product/categories
 app.get("/categories", getCategories);
+
+//get all latest products (admin) - /api/v1/product/admin/products
+app.get("/admin-products", forAdmin, getAdminProducts);
 
 export default app;
