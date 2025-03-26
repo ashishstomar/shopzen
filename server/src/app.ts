@@ -32,6 +32,7 @@ app.get("/", (req, res) => {
 // Using Routes
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/product", productRoute);
+app.use("/api/v1/order", OrderRoute);
 
 app.use("/uploads", express.static("uploads"));
 app.use(errorMiddleware);
