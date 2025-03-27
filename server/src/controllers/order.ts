@@ -89,6 +89,22 @@ export const processOrder = TryCatch(async (req, res, next) => {
   });
 });
 
+export const deleteOrder = TryCatch(async (req, res, next) => {
+  const { id } = req.params;
+
+  const order = await Order.findById(id);
+
+  if (!order) return next(new ErrorHandler("Order Not found", 404));
+
+  await order.deleteOne();
+  await cacheInvalidate({ product: false, order: true, admin: true });
+
+  res.status(200).json({
+    success: true,
+    message: "Order Deleted Successfully!",
+  });
+});
+
 export const myOrders = TryCatch(async (req, res, next) => {
   const { id: user } = req.query;
   const key = `order-info-${user}`;

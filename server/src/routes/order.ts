@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   allOrders,
+  deleteOrder,
   getSingleOrder,
   myOrders,
   newOrder,
@@ -20,6 +21,10 @@ app.get("/info", myOrders);
 app.get("/all", forAdmin, allOrders);
 
 //route chaining
-app.route("/:id").get(getSingleOrder).put(forAdmin, processOrder);
+app
+  .route("/:id")
+  .get(getSingleOrder)
+  .put(forAdmin, processOrder)
+  .delete(forAdmin, deleteOrder);
 
 export default app;
