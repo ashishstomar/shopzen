@@ -4,6 +4,7 @@ import { Order } from "../models/order";
 import { cacheInvalidate, reduceStock } from "../utils/features";
 import ErrorHandler from "../utils/utility-class";
 import { Request } from "express";
+import { nodeCache } from "../app";
 
 export const newOrder = TryCatch(
   async (req: Request<{}, {}, NewOrderRequestBody>, res, next) => {
@@ -60,3 +61,20 @@ export const newOrder = TryCatch(
     });
   }
 );
+
+export const myOrders = TryCatch(async (req, res, next) => {
+  const { id: user } = req.query;
+  const key = `order-info-${user}`;
+  let orders = [];
+
+  if (nodeCache.has(key)) orders = JSON.parse(nodeCache.get(key) as string);
+  else {
+    orders = await Order.find({ user });
+    nodeCache.set(key, JSON.stringify(orders));
+  }
+
+  return res.status(201).json({
+    success: true,
+    orders,
+  });
+});
