@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { allOrders, myOrders, newOrder } from "../controllers/order";
+import {
+  allOrders,
+  getSingleOrder,
+  myOrders,
+  newOrder,
+} from "../controllers/order";
 import { forAdmin } from "../middlewares/auth";
 
 const app = Router();
@@ -12,5 +17,8 @@ app.get("/info", myOrders);
 
 //all orders info route-  /api/v1/order/all
 app.get("/all", forAdmin, allOrders);
+
+//route chaining
+app.route("/:id").get(getSingleOrder);
 
 export default app;
