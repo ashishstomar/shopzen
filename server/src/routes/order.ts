@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { myOrders, newOrder } from "../controllers/order";
+import { allOrders, myOrders, newOrder } from "../controllers/order";
+import { forAdmin } from "../middlewares/auth";
 
 const app = Router();
 
@@ -8,5 +9,8 @@ app.post("/new", newOrder);
 
 //order info route-  /api/v1/order/info
 app.get("/info", myOrders);
+
+//all orders info route-  /api/v1/order/all
+app.get("/all", forAdmin, allOrders);
 
 export default app;

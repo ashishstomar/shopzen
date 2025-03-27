@@ -73,7 +73,23 @@ export const myOrders = TryCatch(async (req, res, next) => {
     nodeCache.set(key, JSON.stringify(orders));
   }
 
-  return res.status(201).json({
+  return res.status(200).json({
+    success: true,
+    orders,
+  });
+});
+
+export const allOrders = TryCatch(async (req, res, next) => {
+  const key = `all-orders`;
+  let orders = [];
+
+  if (nodeCache.has(key)) orders = JSON.parse(nodeCache.get(key) as string);
+  else {
+    orders = await Order.find().populate("user", "name");
+    nodeCache.set(key, JSON.stringify(orders));
+  }
+
+  return res.status(200).json({
     success: true,
     orders,
   });
