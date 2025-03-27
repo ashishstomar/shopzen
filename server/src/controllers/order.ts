@@ -62,6 +62,33 @@ export const newOrder = TryCatch(
   }
 );
 
+export const processOrder = TryCatch(async (req, res, next) => {
+  const { id } = req.params;
+
+  const order = await Order.findById(id);
+
+  if (!order) return next(new ErrorHandler("Order Not found", 404));
+
+  switch (order.status) {
+    case "Processing":
+      order.status = "Shipped";
+      break;
+    case "Shipped":
+      order.status = "Delivered";
+      break;
+    default:
+    case "Delivered":
+  }
+
+  await order.save();
+  await cacheInvalidate({ product: false, order: true, admin: true });
+
+  res.status(200).json({
+    success: true,
+    message: "Order Processed Successfully!",
+  });
+});
+
 export const myOrders = TryCatch(async (req, res, next) => {
   const { id: user } = req.query;
   const key = `order-info-${user}`;

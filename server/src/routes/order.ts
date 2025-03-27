@@ -4,6 +4,7 @@ import {
   getSingleOrder,
   myOrders,
   newOrder,
+  processOrder,
 } from "../controllers/order";
 import { forAdmin } from "../middlewares/auth";
 
@@ -19,6 +20,6 @@ app.get("/info", myOrders);
 app.get("/all", forAdmin, allOrders);
 
 //route chaining
-app.route("/:id").get(getSingleOrder);
+app.route("/:id").get(getSingleOrder).put(forAdmin, processOrder);
 
 export default app;
