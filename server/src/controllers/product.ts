@@ -142,7 +142,7 @@ export const updateProduct = TryCatch(async (req, res, next) => {
 
   await product.save();
 
-  await cacheInvalidate({ product: true });
+  await cacheInvalidate({ product: true, productId: String(product._id) });
 
   return res.status(200).json({
     success: true,
@@ -160,7 +160,7 @@ export const deleteProduct = TryCatch(async (req, res, next) => {
   });
   await Product.deleteOne();
 
-  await cacheInvalidate({ product: true });
+  await cacheInvalidate({ product: true, productId: String(product._id) });
 
   return res.status(201).json({
     success: true,

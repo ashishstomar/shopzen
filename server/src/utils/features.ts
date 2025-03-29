@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { CacheInvalidateType, OrderItemType } from "../types/types";
 import { nodeCache } from "../app";
 import { Product } from "../models/product";
+import { Order } from "../models/order";
 
 export const dbConnect = (mongoURI: string) => {
   mongoose
@@ -16,23 +17,33 @@ export const cacheInvalidate = async ({
   product,
   order,
   admin,
+  userId,
+  orderId,
+  productId,
 }: CacheInvalidateType) => {
   if (product) {
     const productKeys: string[] = [
       "latest-products",
       "allProducts",
       "categories",
+      `product-${productId}`,
     ];
 
-    const products = await Product.find({}).select("_id");
+    if (typeof productId === "string") productKeys.push(`product-${productId}`);
 
-    products.forEach((i) => {
-      productKeys.push(`product-${i._id}`);
-    });
+    if (typeof productId === "object")
+      productId.forEach((i) => productKeys.push(`product-${productId}`));
 
     nodeCache.del(productKeys);
   }
   if (order) {
+    const orderKeys: string[] = [
+      "all-orders",
+      `order-info-${userId}`,
+      `order-${orderId}`,
+    ];
+
+    nodeCache.del(orderKeys);
   }
   if (admin) {
   }

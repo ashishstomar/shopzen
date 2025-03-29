@@ -40,7 +40,7 @@ export const newOrder = TryCatch(
       );
     }
 
-    await Order.create({
+    const order = await Order.create({
       shippingInfo,
       orderItems,
       user,
@@ -53,7 +53,13 @@ export const newOrder = TryCatch(
 
     await reduceStock(orderItems);
 
-    await cacheInvalidate({ product: true, order: true, admin: true });
+    await cacheInvalidate({
+      product: true,
+      order: true,
+      admin: true,
+      userId: user,
+      productId: order.orderItems.map((i) => String(i.productId)),
+    });
 
     res.status(201).json({
       success: true,
@@ -81,7 +87,14 @@ export const processOrder = TryCatch(async (req, res, next) => {
   }
 
   await order.save();
-  await cacheInvalidate({ product: false, order: true, admin: true });
+
+  await cacheInvalidate({
+    product: false,
+    order: true,
+    admin: true,
+    userId: order.user,
+    orderId: String(order._id),
+  });
 
   res.status(200).json({
     success: true,
@@ -97,7 +110,14 @@ export const deleteOrder = TryCatch(async (req, res, next) => {
   if (!order) return next(new ErrorHandler("Order Not found", 404));
 
   await order.deleteOne();
-  await cacheInvalidate({ product: false, order: true, admin: true });
+
+  await cacheInvalidate({
+    product: false,
+    order: true,
+    admin: true,
+    userId: order.user,
+    orderId: String(order._id),
+  });
 
   res.status(200).json({
     success: true,
