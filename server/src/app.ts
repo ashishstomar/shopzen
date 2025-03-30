@@ -9,6 +9,7 @@ import morgan from "morgan";
 import userRoute from "./routes/user.js";
 import productRoute from "./routes/product.js";
 import OrderRoute from "./routes/order.js";
+import paymentRoute from "./routes/payment.js";
 
 dotenv.config({
   path: "./.env",
@@ -33,6 +34,7 @@ app.get("/", (req, res) => {
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/product", productRoute);
 app.use("/api/v1/order", OrderRoute);
+app.use("/api/v1/payment", paymentRoute);
 
 app.use("/uploads", express.static("uploads"));
 app.use(errorMiddleware);
