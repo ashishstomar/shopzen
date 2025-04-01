@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
-import { CacheInvalidateType, OrderItemType } from "../types/types";
 import { nodeCache } from "../app";
 import { Product } from "../models/product";
-import { Order } from "../models/order";
+import { CacheInvalidateType, OrderItemType } from "../types/types";
 
 export const dbConnect = (mongoURI: string) => {
   mongoose
@@ -60,4 +59,10 @@ export const reduceStock = async (orderItems: OrderItemType[]) => {
 
     await product.save();
   }
+};
+
+export const calculatePercentage = (thisMonth: number, lastMonth: number) => {
+  if (lastMonth === 0) return thisMonth * 100;
+  const percent = ((thisMonth - lastMonth) / lastMonth) * 100;
+  return Number(percent.toFixed(0));
 };

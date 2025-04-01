@@ -1,0 +1,135 @@
+import { nodeCache } from "../app";
+import { TryCatch } from "../middlewares/error";
+import { Order } from "../models/order";
+import { Product } from "../models/product";
+import { User } from "../models/user";
+import { calculatePercentage } from "../utils/features";
+
+export const getDashboardStats = TryCatch(async (req, res, next) => {
+  let stats = {};
+
+  if (nodeCache.has("admin-stats"))
+    stats = JSON.parse(nodeCache.get("admin-stats") as string);
+  else {
+    const today = new Date();
+
+    const thisMonth = {
+      start: new Date(today.getFullYear(), today.getMonth(), 1),
+      end: today,
+    };
+
+    const lastMonth = {
+      start: new Date(today.getFullYear(), today.getMonth() - 1, 1),
+      end: new Date(today.getFullYear(), today.getMonth(), 0),
+    };
+
+    const thisMonthProductsPromise = Product.find({
+      createdAt: {
+        $gte: thisMonth.start,
+        $lte: thisMonth.end,
+      },
+    });
+
+    const lastMonthProductsPromise = Product.find({
+      createdAt: {
+        $gte: lastMonth.start,
+        $lte: lastMonth.end,
+      },
+    });
+
+    const thisMonthUserPromise = User.find({
+      createdAt: {
+        $gte: thisMonth.start,
+        $lte: thisMonth.end,
+      },
+    });
+
+    const lastMonthUsersPromise = User.find({
+      createdAt: {
+        $gte: lastMonth.start,
+        $lte: lastMonth.end,
+      },
+    });
+
+    const thisMonthOrdersPromise = Order.find({
+      createdAt: {
+        $gte: thisMonth.start,
+        $lte: thisMonth.end,
+      },
+    });
+
+    const lastMonthOrdersPromise = Order.find({
+      createdAt: {
+        $gte: lastMonth.start,
+        $lte: lastMonth.end,
+      },
+    });
+
+    const [
+      thisMonthProducts,
+      thisMonthUsers,
+      thisMonthOrders,
+      lastMonthProducts,
+      lastMonthOrders,
+      lastMonthUsers,
+      productCount,
+      usersCount,
+      allOrders,
+    ] = await Promise.all([
+      thisMonthProductsPromise,
+      thisMonthUserPromise,
+      thisMonthOrdersPromise,
+      lastMonthProductsPromise,
+      lastMonthOrdersPromise,
+      lastMonthUsersPromise,
+      Product.countDocuments(),
+      User.countDocuments(),
+      Order.find({}).select("total"),
+    ]);
+
+    const thisMonthRevenue = thisMonthOrders.reduce(
+      (total, order) => total + (order.total || 0),
+      0
+    );
+    const LastMonthRevenue = lastMonthOrders.reduce(
+      (total, order) => total + (order.total || 0),
+      0
+    );
+
+    const percentChange = {
+      revenue: calculatePercentage(thisMonthRevenue, LastMonthRevenue),
+      product: calculatePercentage(
+        thisMonthProducts.length,
+        lastMonthProducts.length
+      ),
+      user: calculatePercentage(thisMonthUsers.length, lastMonthUsers.length),
+
+      order: calculatePercentage(
+        thisMonthOrders.length,
+        lastMonthOrders.length
+      ),
+    };
+
+    const revenue = allOrders.reduce(
+      (total, order) => total + (order.total || 0),
+      0
+    );
+
+    const count = {
+      revenue,
+      user: usersCount,
+      product: productCount,
+      order: allOrders.length,
+    };
+
+    stats = {
+      percentChange,
+      count,
+    };
+  }
+
+  return res.status(200).json({
+    success: true,
+    stats,
+  });
+});
