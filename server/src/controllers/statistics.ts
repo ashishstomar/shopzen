@@ -13,6 +13,9 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
   else {
     const today = new Date();
 
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
     const thisMonth = {
       start: new Date(today.getFullYear(), today.getMonth(), 1),
       end: today,
@@ -65,6 +68,13 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
       },
     });
 
+    const lastSixMonthsPromise = Order.find({
+      createdAt: {
+        $gte: sixMonthsAgo,
+        $lte: today,
+      },
+    });
+
     const [
       thisMonthProducts,
       thisMonthUsers,
@@ -75,6 +85,8 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
       productCount,
       usersCount,
       allOrders,
+      lastSixMonthsOrders,
+      categories,
     ] = await Promise.all([
       thisMonthProductsPromise,
       thisMonthUserPromise,
@@ -85,6 +97,8 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
       Product.countDocuments(),
       User.countDocuments(),
       Order.find({}).select("total"),
+      lastSixMonthsPromise,
+      Product.distinct("category"),
     ]);
 
     const thisMonthRevenue = thisMonthOrders.reduce(
@@ -121,10 +135,42 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
       product: productCount,
       order: allOrders.length,
     };
+    const orderMonthCounts = new Array(6).fill(0);
+    const orderMonthlyRevenue = new Array(6).fill(0);
+
+    lastSixMonthsOrders.forEach((order) => {
+      const creationDate = order.createdAt;
+      const monthDiff = today.getMonth() - creationDate.getMonth();
+
+      if (monthDiff < 6) {
+        orderMonthCounts[6 - monthDiff - 1] += 1;
+        orderMonthlyRevenue[6 - monthDiff - 1] += order.total;
+      }
+    });
+
+    const categoriesCountPromise = categories.map((category) =>
+      Product.countDocuments({ category })
+    );
+
+    const categoriesCount = await Promise.all(categoriesCountPromise);
+
+    const categoryCount: Record<string, number>[] = [];
+
+    categories.forEach((category, i) => {
+      categoryCount.push({
+        [category]: Math.round((categoriesCount[i] / productCount) * 100),
+      });
+    });
 
     stats = {
+      categoryCount,
       percentChange,
       count,
+
+      chart: {
+        order: orderMonthCounts,
+        revenue: orderMonthlyRevenue,
+      },
     };
   }
 
