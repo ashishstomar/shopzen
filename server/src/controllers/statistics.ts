@@ -278,6 +278,12 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       marketingCost,
     };
 
+    const userAgeGroup = {
+      teen: allUsers.filter((user) => user.age < 20).length,
+      adult: allUsers.filter((user) => user.age >= 20 && user.age <= 40).length,
+      old: allUsers.filter((user) => user.age > 40).length,
+    };
+
     const adminCustomer = {
       admin: adminUsers,
       customer: customerUsers,
@@ -287,6 +293,7 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       productCatagories,
       stockAvailability,
       revenueDistribution,
+      userAgeGroup,
       adminCustomer,
     };
     nodeCache.set("admin-pie-charts", JSON.stringify(charts));
