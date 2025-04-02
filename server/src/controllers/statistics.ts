@@ -217,6 +217,9 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       productCount,
       outOfStock,
       allOrders,
+      allUsers,
+      adminUsers,
+      customerUsers,
     ] = await Promise.all([
       Order.countDocuments({ status: "Processing" }),
       Order.countDocuments({ status: "Shipped" }),
@@ -225,6 +228,9 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       Product.countDocuments(),
       Product.countDocuments({ stock: 0 }),
       allOrdersPromise,
+      User.find({}).select(["dob"]),
+      User.countDocuments({ role: "admin" }),
+      User.countDocuments({ role: "user" }),
     ]);
 
     const orderFullfillment = {
@@ -272,11 +278,16 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       marketingCost,
     };
 
+    const adminCustomer = {
+      admin: adminUsers,
+      customer: customerUsers,
+    };
     charts = {
       orderFullfillment,
       productCatagories,
       stockAvailability,
       revenueDistribution,
+      adminCustomer,
     };
     nodeCache.set("admin-pie-charts", JSON.stringify(charts));
   }
