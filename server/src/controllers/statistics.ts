@@ -207,12 +207,14 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       deliveredOrder,
       categories,
       productCount,
+      outOfStock,
     ] = await Promise.all([
       Order.countDocuments({ status: "Processing" }),
       Order.countDocuments({ status: "Shipped" }),
       Order.countDocuments({ status: "Delivered" }),
       Product.distinct("category"),
       Product.countDocuments(),
+      Product.countDocuments({ stock: 0 }),
     ]);
 
     const orderFullfillment = {
@@ -226,9 +228,15 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       productCount,
     });
 
+    const stockAvailability = {
+      inStock: productCount - outOfStock,
+      outOfStock,
+    };
+
     charts = {
       orderFullfillment,
       productCatagories,
+      stockAvailability,
     };
     nodeCache.set("admin-pie-charts", JSON.stringify(charts));
   }
