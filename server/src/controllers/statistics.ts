@@ -3,7 +3,7 @@ import { TryCatch } from "../middlewares/error";
 import { Order } from "../models/order";
 import { Product } from "../models/product";
 import { User } from "../models/user";
-import { calculatePercentage } from "../utils/features";
+import { calculatePercentage, getInventory } from "../utils/features";
 
 export const getDashboardStats = TryCatch(async (req, res, next) => {
   let stats = {};
@@ -156,18 +156,9 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
       }
     });
 
-    const categoriesCountPromise = categories.map((category) =>
-      Product.countDocuments({ category })
-    );
-
-    const categoriesCount = await Promise.all(categoriesCountPromise);
-
-    const categoryCount: Record<string, number>[] = [];
-
-    categories.forEach((category, i) => {
-      categoryCount.push({
-        [category]: Math.round((categoriesCount[i] / productCount) * 100),
-      });
+    const categoryCount: Record<string, number>[] = await getInventory({
+      categories,
+      productCount,
     });
 
     const userRatio = {
@@ -210,10 +201,18 @@ export const getPieChart = TryCatch(async (req, res, next) => {
   if (nodeCache.has("admin-pie-charts"))
     charts = JSON.parse(nodeCache.get("admin-pie-charts") as string);
   else {
-    const [processingOrder, shippedOrder, deliveredOrder] = await Promise.all([
+    const [
+      processingOrder,
+      shippedOrder,
+      deliveredOrder,
+      categories,
+      productCount,
+    ] = await Promise.all([
       Order.countDocuments({ status: "Processing" }),
       Order.countDocuments({ status: "Shipped" }),
       Order.countDocuments({ status: "Delivered" }),
+      Product.distinct("category"),
+      Product.countDocuments(),
     ]);
 
     const orderFullfillment = {
@@ -222,8 +221,14 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       delivered: deliveredOrder,
     };
 
+    const productCatagories: Record<string, number>[] = await getInventory({
+      categories,
+      productCount,
+    });
+
     charts = {
       orderFullfillment,
+      productCatagories,
     };
     nodeCache.set("admin-pie-charts", JSON.stringify(charts));
   }
