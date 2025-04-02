@@ -201,6 +201,14 @@ export const getPieChart = TryCatch(async (req, res, next) => {
   if (nodeCache.has("admin-pie-charts"))
     charts = JSON.parse(nodeCache.get("admin-pie-charts") as string);
   else {
+    const allOrdersPromise = Order.find({}).select([
+      "total",
+      "discount",
+      "subtotal",
+      "tax",
+      "shippingCharges",
+    ]);
+
     const [
       processingOrder,
       shippedOrder,
@@ -208,6 +216,7 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       categories,
       productCount,
       outOfStock,
+      allOrders,
     ] = await Promise.all([
       Order.countDocuments({ status: "Processing" }),
       Order.countDocuments({ status: "Shipped" }),
@@ -215,6 +224,7 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       Product.distinct("category"),
       Product.countDocuments(),
       Product.countDocuments({ stock: 0 }),
+      allOrdersPromise,
     ]);
 
     const orderFullfillment = {
@@ -233,10 +243,40 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       outOfStock,
     };
 
+    const grossIncome = allOrders.reduce(
+      (prev, order) => prev + (order.total || 0),
+      0
+    );
+    const discount = allOrders.reduce(
+      (prev, order) => prev + (order.discount || 0),
+      0
+    );
+
+    const productionCost = allOrders.reduce(
+      (prev, order) => prev + (order.shippingCharges || 0),
+      0
+    );
+
+    const burnt = allOrders.reduce((prev, order) => prev + (order.tax || 0), 0);
+
+    const marketingCost = Math.round(grossIncome * (30 / 100));
+
+    const netMargin =
+      grossIncome - discount - productionCost - burnt - marketingCost;
+
+    const revenueDistribution = {
+      netMargin,
+      discount,
+      productionCost,
+      burnt,
+      marketingCost,
+    };
+
     charts = {
       orderFullfillment,
       productCatagories,
       stockAvailability,
+      revenueDistribution,
     };
     nodeCache.set("admin-pie-charts", JSON.stringify(charts));
   }
