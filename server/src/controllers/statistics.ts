@@ -197,8 +197,39 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
     };
   }
 
+  nodeCache.set("admin-stats", JSON.stringify(stats));
+
   return res.status(200).json({
     success: true,
     stats,
+  });
+});
+
+export const getPieChart = TryCatch(async (req, res, next) => {
+  let charts;
+  if (nodeCache.has("admin-pie-charts"))
+    charts = JSON.parse(nodeCache.get("admin-pie-charts") as string);
+  else {
+    const [processingOrder, shippedOrder, deliveredOrder] = await Promise.all([
+      Order.countDocuments({ status: "Processing" }),
+      Order.countDocuments({ status: "Shipped" }),
+      Order.countDocuments({ status: "Delivered" }),
+    ]);
+
+    const orderFullfillment = {
+      processing: processingOrder,
+      shipped: shippedOrder,
+      delivered: deliveredOrder,
+    };
+
+    charts = {
+      orderFullfillment,
+    };
+    nodeCache.set("admin-pie-charts", JSON.stringify(charts));
+  }
+
+  return res.status(200).json({
+    success: true,
+    charts,
   });
 });
