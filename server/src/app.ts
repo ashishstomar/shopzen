@@ -4,6 +4,7 @@ import { errorMiddleware } from "./middlewares/error.js";
 import NodeCache from "node-cache";
 import dotenv from "dotenv";
 import morgan from "morgan";
+import Stripe from "stripe";
 
 // Routes Importing
 import userRoute from "./routes/user.js";
@@ -17,7 +18,10 @@ dotenv.config({
 });
 //db connect
 const MongoURI = process.env.MONGO_URI || "";
+const stripeKey = process.env.STRIPE_KEY || "";
 dbConnect(MongoURI);
+
+export const stripe = new Stripe(stripeKey);
 
 export const nodeCache = new NodeCache();
 
