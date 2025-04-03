@@ -109,7 +109,7 @@ export const newProduct = TryCatch(
       photo: photo.path,
     });
 
-    await cacheInvalidate({ product: true });
+    cacheInvalidate({ product: true, admin: true });
 
     return res.status(201).json({
       success: true,
@@ -142,7 +142,11 @@ export const updateProduct = TryCatch(async (req, res, next) => {
 
   await product.save();
 
-  await cacheInvalidate({ product: true, productId: String(product._id) });
+  cacheInvalidate({
+    product: true,
+    productId: String(product._id),
+    admin: true,
+  });
 
   return res.status(200).json({
     success: true,
@@ -160,7 +164,11 @@ export const deleteProduct = TryCatch(async (req, res, next) => {
   });
   await Product.deleteOne();
 
-  await cacheInvalidate({ product: true, productId: String(product._id) });
+  cacheInvalidate({
+    product: true,
+    productId: String(product._id),
+    admin: true,
+  });
 
   return res.status(201).json({
     success: true,

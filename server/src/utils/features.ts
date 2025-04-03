@@ -12,7 +12,7 @@ export const dbConnect = (mongoURI: string) => {
     .catch((e) => console.log(e));
 };
 
-export const cacheInvalidate = async ({
+export const cacheInvalidate = ({
   product,
   order,
   admin,
@@ -45,6 +45,12 @@ export const cacheInvalidate = async ({
     nodeCache.del(orderKeys);
   }
   if (admin) {
+    nodeCache.del([
+      "admin-stats",
+      "admin-pie-charts",
+      "admin-bar-charts",
+      "admin-line-charts",
+    ]);
   }
 };
 
