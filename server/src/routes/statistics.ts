@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { getDashboardStats, getPieChart } from "../controllers/statistics";
+import {
+  getBarChart,
+  getDashboardStats,
+  getPieChart,
+} from "../controllers/statistics";
 import { forAdmin } from "../middlewares/auth";
 
 const app = Router();
@@ -9,5 +13,8 @@ app.get("/stats", forAdmin, getDashboardStats);
 
 //route- /api/v1/dashboard/pie
 app.get("/pie", forAdmin, getPieChart);
+
+//route- /api/v1/dashboard/bar
+app.get("/bar", forAdmin, getBarChart);
 
 export default app;

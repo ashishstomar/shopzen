@@ -3,13 +3,16 @@ import { TryCatch } from "../middlewares/error";
 import { Order } from "../models/order";
 import { Product } from "../models/product";
 import { User } from "../models/user";
-import { calculatePercentage, getInventory } from "../utils/features";
+import {
+  calculatePercentage,
+  getChartData,
+  getInventory,
+} from "../utils/features";
 
 export const getDashboardStats = TryCatch(async (req, res, next) => {
   let stats = {};
-
-  if (nodeCache.has("admin-stats"))
-    stats = JSON.parse(nodeCache.get("admin-stats") as string);
+  const key = "admin-stats";
+  if (nodeCache.has(key)) stats = JSON.parse(nodeCache.get(key) as string);
   else {
     const today = new Date();
 
@@ -148,7 +151,7 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
 
     lastSixMonthsOrders.forEach((order) => {
       const creationDate = order.createdAt;
-      const monthDiff = today.getMonth() - creationDate.getMonth();
+      const monthDiff = (today.getMonth() - creationDate.getMonth() + 12) % 12;
 
       if (monthDiff < 6) {
         orderMonthCounts[6 - monthDiff - 1] += 1;
@@ -188,7 +191,7 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
     };
   }
 
-  nodeCache.set("admin-stats", JSON.stringify(stats));
+  nodeCache.set(key, JSON.stringify(stats));
 
   return res.status(200).json({
     success: true,
@@ -198,8 +201,8 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
 
 export const getPieChart = TryCatch(async (req, res, next) => {
   let charts;
-  if (nodeCache.has("admin-pie-charts"))
-    charts = JSON.parse(nodeCache.get("admin-pie-charts") as string);
+  const key = "admin-pie-charts";
+  if (nodeCache.has(key)) charts = JSON.parse(nodeCache.get(key) as string);
   else {
     const allOrdersPromise = Order.find({}).select([
       "total",
@@ -296,7 +299,79 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       userAgeGroup,
       adminCustomer,
     };
-    nodeCache.set("admin-pie-charts", JSON.stringify(charts));
+    nodeCache.set(key, JSON.stringify(charts));
+  }
+
+  return res.status(200).json({
+    success: true,
+    charts,
+  });
+});
+
+export const getBarChart = TryCatch(async (req, res, next) => {
+  let charts;
+  const key = "admin-bar-charts";
+
+  if (nodeCache.has(key)) charts = JSON.parse(nodeCache.get(key) as string);
+  else {
+    const today = new Date();
+
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    const twelveMonthsAgo = new Date();
+    twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+
+    const sixMonthsProductsPromise = Product.find({
+      createdAt: {
+        $gte: sixMonthsAgo, // Greater than or equal to six months ago
+        $lte: today, // Less than or equal to today
+      },
+    }).select("createdAt");
+
+    const sixMonthsUsersPromise = User.find({
+      createdAt: {
+        $gte: sixMonthsAgo,
+        $lte: today,
+      },
+    }).select("createdAt");
+
+    const twelveMonthsOrdersPromise = Order.find({
+      createdAt: {
+        $gte: twelveMonthsAgo,
+        $lte: today,
+      },
+    }).select("createdAt");
+
+    const [products, users, orders] = await Promise.all([
+      sixMonthsProductsPromise,
+      sixMonthsUsersPromise,
+      twelveMonthsOrdersPromise,
+    ]);
+
+    const productsCount = getChartData({
+      length: 6,
+      today,
+      dataArr: products,
+    });
+    const usersCount = getChartData({
+      length: 6,
+      today,
+      dataArr: users,
+    });
+    const ordersCount = getChartData({
+      length: 12,
+      today,
+      dataArr: orders,
+    });
+
+    charts = {
+      users: usersCount,
+      products: productsCount,
+      orders: ordersCount,
+    };
+
+    nodeCache.set(key, JSON.stringify(charts));
   }
 
   return res.status(200).json({

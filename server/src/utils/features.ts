@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Document } from "mongoose";
 import { nodeCache } from "../app";
 import { Product } from "../models/product";
 import { CacheInvalidateType, OrderItemType } from "../types/types";
@@ -63,7 +63,7 @@ export const reduceStock = async (orderItems: OrderItemType[]) => {
 
 export const calculatePercentage = (thisMonth: number, lastMonth: number) => {
   if (lastMonth === 0) return thisMonth * 100;
-  const percent = ((thisMonth - lastMonth) / lastMonth) * 100;
+  const percent = (thisMonth / lastMonth) * 100;
   return Number(percent.toFixed(0));
 };
 
@@ -89,4 +89,28 @@ export const getInventory = async ({
   });
 
   return categoryCount;
+};
+
+interface MyDocument extends Document {
+  createdAt: Date;
+}
+type getChartDataProps = {
+  length: number;
+  dataArr: MyDocument[];
+  today: Date;
+};
+
+export const getChartData = ({ length, dataArr, today }: getChartDataProps) => {
+  const data: number[] = new Array(length).fill(0);
+
+  dataArr.forEach((i) => {
+    const creationDate = i.createdAt;
+    const monthDiff = (today.getMonth() - creationDate.getMonth() + 12) % 12;
+
+    if (monthDiff < length) {
+      data[length - monthDiff - 1] += 1;
+    }
+  });
+
+  return data;
 };
