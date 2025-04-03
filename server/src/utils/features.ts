@@ -93,14 +93,22 @@ export const getInventory = async ({
 
 interface MyDocument extends Document {
   createdAt: Date;
+  discount?: number;
+  total?: number;
 }
 type getChartDataProps = {
   length: number;
   dataArr: MyDocument[];
   today: Date;
+  property?: "discount" | "total";
 };
 
-export const getChartData = ({ length, dataArr, today }: getChartDataProps) => {
+export const getChartData = ({
+  length,
+  dataArr,
+  today,
+  property,
+}: getChartDataProps) => {
   const data: number[] = new Array(length).fill(0);
 
   dataArr.forEach((i) => {
@@ -108,7 +116,11 @@ export const getChartData = ({ length, dataArr, today }: getChartDataProps) => {
     const monthDiff = (today.getMonth() - creationDate.getMonth() + 12) % 12;
 
     if (monthDiff < length) {
-      data[length - monthDiff - 1] += 1;
+      if (property) {
+        data[length - monthDiff - 1] += i[property]!;
+      } else {
+        data[length - monthDiff - 1] += 1;
+      }
     }
   });
 

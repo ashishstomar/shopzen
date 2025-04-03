@@ -379,3 +379,66 @@ export const getBarChart = TryCatch(async (req, res, next) => {
     charts,
   });
 });
+
+export const getLineChart = TryCatch(async (req, res, next) => {
+  let charts;
+  const key = "admin-line-charts";
+
+  if (nodeCache.has(key)) charts = JSON.parse(nodeCache.get(key) as string);
+  else {
+    const today = new Date();
+
+    const twelveMonthsAgo = new Date();
+    twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+
+    const baseQuery = {
+      createdAt: {
+        $gte: twelveMonthsAgo,
+        $lte: today,
+      },
+    };
+
+    const [products, users, orders] = await Promise.all([
+      Product.find(baseQuery).select("createdAt"),
+      User.find(baseQuery).select("createdAt"),
+      Order.find(baseQuery).select(["createdAt", "discount", "total"]),
+    ]);
+
+    const productsCount = getChartData({
+      length: 12,
+      today,
+      dataArr: products,
+    });
+    const usersCount = getChartData({
+      length: 12,
+      today,
+      dataArr: users,
+    });
+    const discount = getChartData({
+      length: 12,
+      today,
+      dataArr: orders,
+      property: "discount",
+    });
+    const revenue = getChartData({
+      length: 12,
+      today,
+      dataArr: orders,
+      property: "total",
+    });
+
+    charts = {
+      users: usersCount,
+      products: productsCount,
+      discount,
+      revenue,
+    };
+
+    nodeCache.set(key, JSON.stringify(charts));
+  }
+
+  return res.status(200).json({
+    success: true,
+    charts,
+  });
+});
