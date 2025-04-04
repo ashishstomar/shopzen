@@ -9,6 +9,9 @@ export const errorMiddleware = (
   next: NextFunction
 ) => {
   err.message ||= "Internal Server Error";
+  err.statusCode ||= 500;
+
+  if (err.name === "CastError") err.message = "Invalid ID";
   return res.status(400).json({
     success: false,
     message: err.message,
@@ -16,7 +19,7 @@ export const errorMiddleware = (
 };
 
 export const TryCatch = (func: ControllerType) => {
-  return (req: Response, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     return Promise.resolve(func(req, res, next)).catch(next);
   };
 };
