@@ -1,10 +1,16 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import Loading from "./components/Loading";
+import Header from "./components/Header";
+import { Toaster } from "react-hot-toast";
 
-const Home = lazy(() => import("./pages/home"));
-const Search = lazy(() => import("./pages/search"));
-const Cart = lazy(() => import("./pages/cart"));
+const Home = lazy(() => import("./pages/Home"));
+const Search = lazy(() => import("./pages/Search"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Shipping = lazy(() => import("./pages/Shipping"));
+const Login = lazy(() => import("./pages/Login"));
+const Orders = lazy(() => import("./pages/Orders"));
+const OrderInfo = lazy(() => import("./pages/OrderInfo"));
 
 //Import Admin routes
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
@@ -27,11 +33,20 @@ const App = () => {
   return (
     <Router>
       {/*Header*/}
+      <Header />
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/search" element={<Search />} />
           <Route path="/cart" element={<Cart />} />
+          {/* Not LoggedIn  User routes */}
+          <Route path="/login" element={<Login />} />
+          {/* LoggedIn  User routes */}
+          <Route>
+            <Route path="/shipping" element={<Shipping />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:id" element={<OrderInfo />} />
+          </Route>
           {/* Admin Routes */}
           <Route
           // element={
@@ -64,6 +79,7 @@ const App = () => {
           ;
         </Routes>
       </Suspense>
+      <Toaster position="bottom-center" />
     </Router>
   );
 };
