@@ -35,11 +35,117 @@ $color3: #ed7966;
 
 @import "admin/mixin";
 @import "home";
+@import "cart";
+@import "shipping";
+@import "login";
+@import "search";
 @import "admin/dashboard";
 @import "admin/product";
 @import "admin/chart";
 @import "admin/dashboardapp";
 @import "admin/mediaquery";
+
+.heading {
+  @include heading;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.container {
+  max-width: 1367px;
+  width: 100%;
+  margin: auto;
+  overflow: auto;
+  > h1 {
+    @include heading;
+    margin: 1rem, 0;
+    text-align: left;
+  }
+}
+
+.header {
+  @include flex(column, center, center);
+  padding: 1rem;
+  margin-left: auto;
+
+  > div {
+    @include flex(row, space-between, center);
+    padding: 0px 2rem;
+    width: 100%;
+
+    button {
+      height: 2rem;
+      width: 2rem;
+      border: 1.5px solid rgb(180, 178, 178);
+      border-radius: 100%;
+      background-color: rgb(255, 255, 255);
+      cursor: pointer;
+      &:hover {
+        background-color: rgba(235, 231, 231, 0.783);
+      }
+    }
+
+    > div > a {
+      @include flex;
+      height: 2rem;
+      width: 2rem;
+      border: 1.5px solid rgb(180, 178, 178);
+      border-radius: 100%;
+      background-color: rgb(255, 255, 255);
+      cursor: pointer;
+      &:hover {
+        background-color: rgba(235, 231, 231, 0.783);
+      }
+    }
+
+    > div {
+      @include flex;
+      position: relative;
+    }
+
+    dialog {
+      border: none;
+      padding: 1rem;
+      border: 1px solid rgb(215, 215, 215);
+      border-radius: 50px;
+      position: absolute;
+      top: 2.4rem;
+      left: 3.4rem;
+      > div {
+        @include flex(column, center center);
+        > a {
+          @include flex(row, center, center);
+          background-color: rgba(237, 237, 237, 0.783);
+          padding: 0.5rem 1rem;
+          border-radius: 25px;
+        }
+      }
+    }
+  }
+
+  > h3 {
+    font-size: larger;
+  }
+  .navbar {
+    @include flex(row, center, center, 1rem);
+
+    > a {
+      @include flex(row, center, center);
+      background-color: rgba(237, 237, 237, 0.783);
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+    }
+
+    .searchbar {
+      border: none;
+      background-color: rgba(237, 237, 237, 0.783);
+      border-radius: 25px;
+      &:focus {
+        outline: none;
+      }
+    }
+  }
+}
 
 .admin-wrapper {
   @include grid(1fr 4fr, 2rem);
