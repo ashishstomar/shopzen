@@ -29,13 +29,13 @@ const Header = () => {
           <h3>ShopZen.</h3>
         </Link>
         <div>
-          <button>
+          <Link to="/wishlist">
             <BiHeart />
-          </button>
+          </Link>
 
-          <button>
+          <Link to="/cart">
             <HiOutlineShoppingBag />
-          </button>
+          </Link>
 
           {user?._id ? (
             <>
@@ -49,9 +49,9 @@ const Header = () => {
                     <Link to="/admin/dashboard">Admin</Link>
                   )}
                   <Link to="/orders">Orders</Link>
-                  <button>
+                  <Link to="/login">
                     <FaSignOutAlt />
-                  </button>
+                  </Link>
                 </div>
               </dialog>
             </>
@@ -69,7 +69,7 @@ const Header = () => {
         <Link to="/">Laptops</Link>
         <Link to="/">Phones</Link>
         <Link to="/">Games</Link>
-        <Link to="/">
+        <Link to="/search">
           <FaSearch />
           <input className="searchbar" />
           Search
