@@ -11,7 +11,7 @@ app.post("/new", newUser);
 app.get("/all", forAdmin, getAllUsers);
 
 //get user route-  /api/v1/user/dynamicID
-app.get("/:id", forAdmin, getUser);
+app.get("/:id", getUser);
 
 //delete user route - /api/v1/user/dynamicID
 app.delete("/:id", forAdmin, deleteUser);
