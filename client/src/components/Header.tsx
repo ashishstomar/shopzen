@@ -10,13 +10,13 @@ import {
 import { GrContact } from "react-icons/gr";
 import { HiOutlineShoppingBag } from "react-icons/hi";
 import { Link } from "react-router-dom";
+import { User } from "../types/types";
 
-const user = {
-  _id: "adaad",
-  role: "admin",
-};
+interface PropsType {
+  user: User | null;
+}
 
-const Header = () => {
+const Header = ({ user }: PropsType) => {
   const [open, setIsOpen] = useState(false);
 
   return (
