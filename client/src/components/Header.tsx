@@ -11,13 +11,26 @@ import { GrContact } from "react-icons/gr";
 import { HiOutlineShoppingBag } from "react-icons/hi";
 import { Link } from "react-router-dom";
 import { User } from "../types/types";
+import { signOut } from "firebase/auth";
+import { auth } from "../firebase";
+import toast from "react-hot-toast";
 
 interface PropsType {
   user: User | null;
 }
 
 const Header = ({ user }: PropsType) => {
-  const [open, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const logoutHandler = async () => {
+    try {
+      await signOut(auth);
+      toast.success("You have been logged out");
+      setOpen(false);
+    } catch (error) {
+      toast.error("Log Out Failed!");
+    }
+  };
 
   return (
     <nav className="header">
@@ -39,7 +52,7 @@ const Header = ({ user }: PropsType) => {
 
           {user?._id ? (
             <>
-              <button onClick={() => setIsOpen((prev) => !prev)}>
+              <button onClick={() => setOpen((prev) => !prev)}>
                 <BiUser />
               </button>
 
@@ -49,16 +62,17 @@ const Header = ({ user }: PropsType) => {
                     <Link to="/admin/dashboard">Admin</Link>
                   )}
                   <Link to="/orders">Orders</Link>
-                  <Link to="/login">
+
+                  <Link to="/" onClick={logoutHandler}>
                     <FaSignOutAlt />
                   </Link>
                 </div>
               </dialog>
             </>
           ) : (
-            <button>
+            <Link to="/login">
               <FaSignInAlt />
-            </button>
+            </Link>
           )}
         </div>
       </div>
