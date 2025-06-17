@@ -1,15 +1,14 @@
 import { FaPlus } from "react-icons/fa6";
+import { server } from "../redux/store";
 
 type ProductProps = {
   productId: string;
   photo: string;
   name: string;
   price: number;
-  stock: boolean;
+  stock: number;
   handler: () => void;
 };
-
-const tempData = "fasdfasfadf";
 
 const ProductCard = ({
   productId,
@@ -21,7 +20,7 @@ const ProductCard = ({
 }: ProductProps) => {
   return (
     <div className="product-card">
-      <img src={`${photo}`} alt={name} />
+      <img src={`${server}/${photo}`} alt={name} />
       <p>{name}</p>
       <span>₹{price}</span>
       <div>
