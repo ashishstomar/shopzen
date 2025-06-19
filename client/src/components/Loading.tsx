@@ -8,12 +8,17 @@ const Loading = () => {
 
 export default Loading;
 
-export const Skeleton = ({ width = "unset" }: { width?: string }) => {
+interface SkeletonProps {
+  width?: string;
+  length?: number;
+}
+
+export const Skeleton = ({ width = "unset", length = 3 }: SkeletonProps) => {
+  const skeletons = Array.from({ length }, (_, i) => <div key={i}></div>);
+
   return (
     <div className="skeleton" style={{ width }}>
-      <div></div>
-      <div></div>
-      <div></div>
+      {skeletons}
     </div>
   );
 };

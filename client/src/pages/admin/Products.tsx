@@ -1,10 +1,17 @@
-import { ReactElement, useCallback, useState } from "react";
+import { ReactElement, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Column } from "react-table";
 import Sidebar from "../../components/admin/Sidebar";
 import TableHOC from "../../components/admin/TableHOC";
-import { Column } from "react-table";
-import { Link } from "react-router-dom";
 
+import toast from "react-hot-toast";
 import { FaPlus } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { Skeleton } from "../../components/Loading";
+import { useAllProductsQuery } from "../../redux/api/productAPI";
+import { server } from "../../redux/store";
+import { CustomError } from "../../types/api-types";
+import { userReducerInitialState } from "../../types/reducer-types";
 
 interface DataType {
   photo: ReactElement;
@@ -37,119 +44,41 @@ const columns: Column<DataType>[] = [
   },
 ];
 
-const img1 =
-  "https://inventstore.in/wp-content/uploads/2024/03/MacBook_Air_13_in_M3_Midnight_PDP_Image_Position_1__en-IN-scaled.webp";
-const img2 = "https://m.media-amazon.com/images/I/61uA2UVnYWL.jpg";
-const img3 =
-  "https://images-cdn.ubuy.co.in/66bee7bd7e1afa063e0f9a8e-meta-quest-3-128gb-bahnbrechende.jpg";
-const img4 =
-  "https://5.imimg.com/data5/SELLER/Default/2022/5/UI/CQ/WT/145965620/nintendo-switch-lite-blue-console-500x500.jpeg";
-
-const arr: DataType[] = [
-  {
-    photo: <img src={img1} alt="macbook" />,
-    name: "Macbook Air",
-    price: 899,
-    stock: 44,
-    action: <Link to="/admin/product/sdaskdnkasjdn">Manage</Link>,
-  },
-  {
-    photo: <img src={img2} alt="macbook" />,
-    name: "iPad 10th Gen",
-    price: 699,
-    stock: 96,
-    action: <Link to="/admin/product/sdfsdfgdfgsdg">Manage</Link>,
-  },
-  {
-    photo: <img src={img3} alt="macbook" />,
-    name: "Meta Quest 3",
-    price: 399,
-    stock: 134,
-    action: <Link to="/admin/product/ehu5watqwr">Manage</Link>,
-  },
-  {
-    photo: <img src={img4} alt="macbook" />,
-    name: "Nintendo Switch",
-    price: 299,
-    stock: 64,
-    action: <Link to="/admin/product/ehraegrhtsr">Manage</Link>,
-  },
-  {
-    photo: <img src={img1} alt="macbook" />,
-    name: "Macbook Air",
-    price: 899,
-    stock: 44,
-    action: <Link to="/admin/product/sdaskdnkasjdn">Manage</Link>,
-  },
-  {
-    photo: <img src={img2} alt="macbook" />,
-    name: "iPad 10th Gen",
-    price: 699,
-    stock: 96,
-    action: <Link to="/admin/product/sdfsdfgdfgsdg">Manage</Link>,
-  },
-  {
-    photo: <img src={img3} alt="macbook" />,
-    name: "Meta Quest 3",
-    price: 399,
-    stock: 134,
-    action: <Link to="/admin/product/ehu5watqwr">Manage</Link>,
-  },
-  {
-    photo: <img src={img4} alt="macbook" />,
-    name: "Nintendo Switch",
-    price: 299,
-    stock: 64,
-    action: <Link to="/admin/product/ehraegrhtsr">Manage</Link>,
-  },
-  {
-    photo: <img src={img1} alt="macbook" />,
-    name: "Macbook Air",
-    price: 899,
-    stock: 44,
-    action: <Link to="/admin/product/sdaskdnkasjdn">Manage</Link>,
-  },
-  {
-    photo: <img src={img2} alt="macbook" />,
-    name: "iPad 10th Gen",
-    price: 699,
-    stock: 96,
-    action: <Link to="/admin/product/sdfsdfgdfgsdg">Manage</Link>,
-  },
-  {
-    photo: <img src={img3} alt="macbook" />,
-    name: "Meta Quest 3",
-    price: 399,
-    stock: 134,
-    action: <Link to="/admin/product/ehu5watqwr">Manage</Link>,
-  },
-  {
-    photo: <img src={img4} alt="macbook" />,
-    name: "Nintendo Switch",
-    price: 299,
-    stock: 64,
-    action: <Link to="/admin/product/ehraegrhtsr">Manage</Link>,
-  },
-];
-
 const Products = () => {
-  const [data] = useState<DataType[]>(arr);
-
-  const Table = useCallback(
-    TableHOC<DataType>(
-      columns,
-      data,
-      "dashboard-product-box",
-      "Products",
-      true
-    ),
-    []
+  const { user } = useSelector(
+    (state: { userReducer: userReducerInitialState }) => state.userReducer
   );
+  const { data, isLoading, isError, error } = useAllProductsQuery(user?._id!);
+
+  const [rows, setRows] = useState<DataType[]>([]);
+
+  if (isError) toast.error((error as CustomError).data.message);
+
+  useEffect(() => {
+    if (data)
+      setRows(
+        data.products.map((item) => ({
+          photo: <img src={`${server}/${item.photo}`} alt={item.name} />,
+          name: item.name,
+          price: item.price,
+          stock: item.stock,
+          action: <Link to={`/admin/product/${item._id}`}>Manage</Link>,
+        }))
+      );
+  }, [data]);
+
+  const Table = TableHOC<DataType>(
+    columns,
+    rows,
+    "dashboard-product-box",
+    "Products",
+    rows.length > 6
+  )();
 
   return (
     <div className="admin-wrapper">
       <Sidebar />
-      <main>{Table()}</main>
+      <main>{isLoading ? <Skeleton length={16} /> : Table}</main>
       <Link to="/admin/product/add" className="add-product-btn">
         <FaPlus />
       </Link>
