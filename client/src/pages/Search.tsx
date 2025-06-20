@@ -1,5 +1,8 @@
 import { useState } from "react";
 import ProductCard from "./ProductCard";
+import { useCategoriesQuery } from "../redux/api/productAPI";
+import { CustomError } from "../types/api-types";
+import toast from "react-hot-toast";
 
 //sample mock Data
 const img1 =
@@ -15,7 +18,7 @@ type DataType = {
   _id: string;
   name: string;
   price: number;
-  stock: boolean;
+  stock: number;
 };
 
 const arr: DataType[] = [
@@ -24,32 +27,39 @@ const arr: DataType[] = [
     _id: "adsdsddasdsad",
     name: "Macbook Air",
     price: 89990,
-    stock: true,
+    stock: 433,
   },
   {
     _id: "adsdsdadsdasdsad",
     photo: img2,
     name: "iPad 10th Gen",
     price: 32990,
-    stock: true,
+    stock: 535,
   },
   {
     _id: "adsdsddagssdsad",
     photo: img3,
     name: "Meta Quest 3",
     price: 39990,
-    stock: true,
+    stock: 3554,
   },
   {
     _id: "adsdsddyksasdsad",
     photo: img4,
     name: "Nintendo Switch",
     price: 29990,
-    stock: true,
+    stock: 534,
   },
 ];
 
 const Search = () => {
+  const {
+    data: categoriesResponse,
+    isLoading: categoriesLoading,
+    isError,
+    error,
+  } = useCategoriesQuery("");
+
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("");
   const [maxPrice, setMaxPrice] = useState(100000);
@@ -63,6 +73,12 @@ const Search = () => {
 
   const isNextPage = page < 5;
   const isPrevPage = page > 1;
+
+  if (isError) {
+    const err = error as CustomError;
+    toast.error(err.data.message);
+  }
+
   return (
     <div className="product-search">
       <aside>
@@ -90,15 +106,13 @@ const Search = () => {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
-            <option value="asc">All</option>
-            <option value="asc">VR Headset</option>
-            <option value="desc">Laptop</option>
-            <option value="desc">Console</option>
-            <option value="desc">Audio Player</option>
-            <option value="desc">Headphones</option>
-            <option value="desc">Tablets</option>
-            <option value="desc">Camera</option>
-            <option value="desc">Games</option>
+            <option value="">ALL</option>
+            {!categoriesLoading &&
+              categoriesResponse?.categories.map((item) => (
+                <option key={item} value={item}>
+                  {item.toUpperCase()}
+                </option>
+              ))}
           </select>
         </div>
       </aside>

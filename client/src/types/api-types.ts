@@ -15,6 +15,11 @@ export type AllProductsResponse = {
   products: Product[];
 };
 
+export type CategoriesResponse = {
+  success: boolean;
+  categories: string[];
+};
+
 export type CustomError = {
   status: number;
   data: {
