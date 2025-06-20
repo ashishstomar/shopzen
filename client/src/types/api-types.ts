@@ -20,6 +20,20 @@ export type CategoriesResponse = {
   categories: string[];
 };
 
+export type SearchProductsResponse = {
+  success: boolean;
+  products: Product[];
+  totalPage: number;
+};
+
+export type SearchProductsRequest = {
+  price: number;
+  page: number;
+  category: string;
+  search: string;
+  sort: string;
+};
+
 export type CustomError = {
   status: number;
   data: {
