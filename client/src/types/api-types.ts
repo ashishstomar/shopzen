@@ -34,6 +34,11 @@ export type SearchProductsRequest = {
   sort: string;
 };
 
+export type CreateProductRequest = {
+  id: string;
+  formData: FormData;
+};
+
 export type CustomError = {
   status: number;
   data: {

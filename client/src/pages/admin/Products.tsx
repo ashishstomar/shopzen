@@ -79,7 +79,7 @@ const Products = () => {
     <div className="admin-wrapper">
       <Sidebar />
       <main>{isLoading ? <Skeleton length={16} /> : Table}</main>
-      <Link to="/admin/product/add" className="add-product-btn">
+      <Link to="/admin/product/new" className="add-product-btn">
         <FaPlus />
       </Link>
     </div>
