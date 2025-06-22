@@ -13,15 +13,19 @@ export const productAPI = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: `${import.meta.env.VITE_SERVER}/api/v1/product/`,
   }),
+  tagTypes: ["product"],
   endpoints: (builder) => ({
     latestProducts: builder.query<AllProductsResponse, string>({
       query: () => "latest",
+      providesTags: ["product"],
     }),
     allProducts: builder.query<AllProductsResponse, string>({
       query: (id) => `admin-products?id=${id}`,
+      providesTags: ["product"],
     }),
     categories: builder.query<CategoriesResponse, string>({
       query: () => "categories",
+      providesTags: ["product"],
     }),
     searchProducts: builder.query<
       SearchProductsResponse,
@@ -34,6 +38,7 @@ export const productAPI = createApi({
         if (category) base += `&category=${category}`;
         return base;
       },
+      providesTags: ["product"],
     }),
 
     createProducts: builder.mutation<MessageResponse, CreateProductRequest>({
@@ -42,6 +47,7 @@ export const productAPI = createApi({
         method: "POST",
         body: formData,
       }),
+      invalidatesTags: ["product"],
     }),
   }),
 });
