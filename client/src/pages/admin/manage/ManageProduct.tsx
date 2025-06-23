@@ -1,19 +1,46 @@
 import Sidebar from "../../../components/admin/Sidebar";
-import { useState, ChangeEvent, FormEvent } from "react";
-
-const img =
-  "https://inventstore.in/wp-content/uploads/2024/03/MacBook_Air_13_in_M3_Midnight_PDP_Image_Position_1__en-IN-scaled.webp";
+import { useState, ChangeEvent, FormEvent, useEffect } from "react";
+import {
+  useDeleteProductMutation,
+  useProductInfoQuery,
+  useUpdateProductMutation,
+} from "../../../redux/api/productAPI";
+import { useSelector } from "react-redux";
+import { userReducerInitialState } from "../../../types/reducer-types";
+import { useNavigate, useParams } from "react-router-dom";
+import { server } from "../../../redux/store";
+import { Skeleton } from "../../../components/Loading";
+import { responseToast } from "../../../utils/features";
+import { FaTrash } from "react-icons/fa";
 
 const ManageProduct = () => {
-  const [name, setName] = useState<string>("Macbook Air");
-  const [price, setPrice] = useState<number>(69420);
-  const [stock, setStock] = useState<number>(69);
-  const [photo, setPhoto] = useState<string>(img);
+  const { user } = useSelector(
+    (state: { userReducer: userReducerInitialState }) => state.userReducer
+  );
+
+  const params = useParams();
+  const navigate = useNavigate();
+
+  const { data, isLoading } = useProductInfoQuery(params.id!);
+
+  const { photo, category, name, stock, price } = data?.product || {
+    photo: "",
+    category: "",
+    name: "",
+    stock: 0,
+    price: 0,
+  };
 
   const [nameUpdate, setNameUpdate] = useState<string>(name);
   const [priceUpdate, setPriceUpdate] = useState<number>(price);
   const [stockUpdate, setStockUpdate] = useState<number>(stock);
   const [photoUpdate, setPhotoUpdate] = useState<string>(photo);
+  const [photoFile, setPhotoFile] = useState<File>();
+  const [categoryUpdate, setCategoryUpdate] = useState<string>(category);
+
+  const [updateProduct] = useUpdateProductMutation();
+
+  const [deleteProduct] = useDeleteProductMutation();
 
   const handleImagechange = (e: ChangeEvent<HTMLInputElement>) => {
     const file: File | undefined = e.target.files?.[0];
@@ -23,81 +50,131 @@ const ManageProduct = () => {
     if (file) {
       reader.readAsDataURL(file);
       reader.onloadend = () => {
-        if (typeof reader.result === "string") setPhoto(reader.result);
+        if (typeof reader.result === "string") {
+          setPhotoUpdate(reader.result);
+          setPhotoFile(file);
+        }
       };
     }
   };
 
-  const handleUpdateSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleUpdateSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setPriceUpdate(price);
-    setStockUpdate(stock);
-    setPhotoUpdate(photo);
-    setNameUpdate(name);
+
+    const formData = new FormData();
+
+    if (nameUpdate) formData.set("name", nameUpdate);
+    if (priceUpdate) formData.set("price", priceUpdate.toString());
+    if (stockUpdate !== undefined)
+      formData.set("stock", stockUpdate.toString());
+    if (photoFile) formData.set("photo", photoFile);
+    if (categoryUpdate) formData.set("category", categoryUpdate);
+
+    const res = await updateProduct({
+      formData,
+      userId: user?._id!,
+      productId: data?.product._id!,
+    });
+
+    responseToast(res, navigate, "/admin/products");
   };
+
+  const handleDelete = async () => {
+    const res = await deleteProduct({
+      userId: user?._id!,
+      productId: data?.product._id!,
+    });
+
+    responseToast(res, navigate, "/admin/products");
+  };
+
+  useEffect(() => {
+    if (data) {
+      setNameUpdate(data.product.name);
+      setPriceUpdate(data.product.price);
+      setStockUpdate(data.product.stock);
+      setCategoryUpdate(data.product.category);
+    }
+  }, [data]);
 
   return (
     <div className="admin-wrapper">
       <Sidebar />
 
       <main className="product-management">
-        <section>
-          <strong>ID-asdhetawdfh</strong>
+        {isLoading ? (
+          <Skeleton length={7} />
+        ) : (
+          <>
+            <section>
+              <strong>ID - {data?.product._id}</strong>
 
-          <img src={photoUpdate} alt="Product_IMG" />
-          <p>{nameUpdate}</p>
-          {stock > 0 ? (
-            <span className="green">{stockUpdate} Available</span>
-          ) : (
-            <span className="red"> Not Available</span>
-          )}
-          <h3>₹{priceUpdate}</h3>
-        </section>
-        <article>
-          <form onSubmit={(e) => handleUpdateSubmit(e)}>
-            <h2>MANAGE</h2>
-            <div>
-              <label>Name</label>
-              <input
-                required
-                type="text"
-                placeholder="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label>Price</label>
-              <input
-                required
-                type="number"
-                placeholder="price"
-                value={price}
-                onChange={(e) => setPrice(Number(e.target.value))}
-              />
-            </div>
-            <div>
-              <label>Stock</label>
-              <input
-                required
-                type="number"
-                placeholder="stock"
-                value={stock}
-                onChange={(e) => setStock(Number(e.target.value))}
-              />
-            </div>
-            <div>
-              <label>Photo</label>
-              <input
-                required
-                type="file"
-                onChange={(e) => handleImagechange(e)}
-              />
-            </div>
-            {photo && <img src={photo} alt="New Photo" />}
-            <button type="submit">Update</button>
-          </form>
-        </article>
+              <img src={`${server}/${photo}`} alt="Product_IMG" />
+              <p>{name}</p>
+              {stock > 0 ? (
+                <span className="green">{stock} Available</span>
+              ) : (
+                <span className="red"> Not Available</span>
+              )}
+              <h3>₹{price}</h3>
+            </section>
+            <article>
+              <button className="product-delete-btn" onClick={handleDelete}>
+                <FaTrash />
+              </button>
+              <form onSubmit={handleUpdateSubmit}>
+                <h2>MANAGE</h2>
+                <div>
+                  <label>Name</label>
+                  <input
+                    required
+                    type="text"
+                    placeholder="name"
+                    value={nameUpdate}
+                    onChange={(e) => setNameUpdate(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label>Price</label>
+                  <input
+                    required
+                    type="number"
+                    placeholder="price"
+                    value={priceUpdate}
+                    onChange={(e) => setPriceUpdate(Number(e.target.value))}
+                  />
+                </div>
+                <div>
+                  <label>Stock</label>
+                  <input
+                    required
+                    type="number"
+                    placeholder="stock"
+                    value={stockUpdate}
+                    onChange={(e) => setStockUpdate(Number(e.target.value))}
+                  />
+                </div>
+
+                <div>
+                  <label>Category</label>
+                  <input
+                    type="text"
+                    placeholder="eg. laptop, camera etc"
+                    value={categoryUpdate}
+                    onChange={(e) => setCategoryUpdate(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label>Photo</label>
+                  <input required type="file" onChange={handleImagechange} />
+                </div>
+                {photoFile && <img src={photoUpdate} alt="New Photo" />}
+                <button type="submit">Update</button>
+              </form>
+            </article>
+          </>
+        )}
       </main>
     </div>
   );

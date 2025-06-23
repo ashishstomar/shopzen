@@ -3,9 +3,12 @@ import {
   AllProductsResponse,
   CategoriesResponse,
   CreateProductRequest,
+  DeleteProductRequest,
   MessageResponse,
+  ProductInfoResponse,
   SearchProductsRequest,
   SearchProductsResponse,
+  UpdateProductRequest,
 } from "../../types/api-types";
 
 export const productAPI = createApi({
@@ -41,11 +44,33 @@ export const productAPI = createApi({
       providesTags: ["product"],
     }),
 
+    productInfo: builder.query<ProductInfoResponse, string>({
+      query: (id) => id,
+      providesTags: ["product"],
+    }),
+
     createProducts: builder.mutation<MessageResponse, CreateProductRequest>({
       query: ({ formData, id }) => ({
         url: `new?id=${id}`,
         method: "POST",
         body: formData,
+      }),
+      invalidatesTags: ["product"],
+    }),
+
+    updateProduct: builder.mutation<MessageResponse, UpdateProductRequest>({
+      query: ({ formData, userId, productId }) => ({
+        url: `${productId}?id=${userId}`,
+        method: "PUT",
+        body: formData,
+      }),
+      invalidatesTags: ["product"],
+    }),
+
+    deleteProduct: builder.mutation<MessageResponse, DeleteProductRequest>({
+      query: ({ userId, productId }) => ({
+        url: `${productId}?id=${userId}`,
+        method: "DELETE",
       }),
       invalidatesTags: ["product"],
     }),
@@ -58,4 +83,7 @@ export const {
   useCategoriesQuery,
   useSearchProductsQuery,
   useCreateProductsMutation,
+  useProductInfoQuery,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
 } = productAPI;

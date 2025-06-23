@@ -34,9 +34,25 @@ export type SearchProductsRequest = {
   sort: string;
 };
 
+export type ProductInfoResponse = {
+  success: boolean;
+  product: Product;
+};
+
 export type CreateProductRequest = {
   id: string;
   formData: FormData;
+};
+
+export type UpdateProductRequest = {
+  userId: string;
+  productId: string;
+  formData: FormData;
+};
+
+export type DeleteProductRequest = {
+  userId: string;
+  productId: string;
 };
 
 export type CustomError = {
