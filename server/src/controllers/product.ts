@@ -162,7 +162,7 @@ export const deleteProduct = TryCatch(async (req, res, next) => {
   rm(product.photo, () => {
     console.log("Product Photo Deleted");
   });
-  await Product.deleteOne();
+  await product.deleteOne();
 
   cacheInvalidate({
     product: true,
