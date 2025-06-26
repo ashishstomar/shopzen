@@ -102,7 +102,21 @@ $color3: #ed7966;
       @include flex;
       position: relative;
     }
-
+    .cart-icon {
+      position: relative;
+      > p {
+        @include flex;
+        @include square(1.2rem);
+        position: absolute;
+        color: #ffffff;
+        left: 1.2rem;
+        top: 1rem;
+        background-color: #6b31ff;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+    }
     dialog {
       border: none;
       padding: 1rem;

@@ -1,13 +1,23 @@
 import toast from "react-hot-toast";
+import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { Skeleton } from "../components/Loading";
 import { useLatestProductsQuery } from "../redux/api/productAPI";
+import { addToCart } from "../redux/reducer/cartReducer";
+import { CartItem } from "../types/types";
 import ProductCard from "./ProductCard";
 
 const Home = () => {
   const { data, isError, isLoading } = useLatestProductsQuery("");
 
-  const addToCartHandler = () => {};
+  const dispatch = useDispatch();
+
+  const addToCartHandler = (cartItem: CartItem) => {
+    if (cartItem.stock < 1) return toast.error("Out Of Stock!");
+
+    dispatch(addToCart(cartItem));
+    toast.success("Added to cart");
+  };
 
   if (isError) toast.error("Error: Cannot Fetch Products");
   return (

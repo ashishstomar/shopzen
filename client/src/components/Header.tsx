@@ -14,12 +14,18 @@ import { User } from "../types/types";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import toast from "react-hot-toast";
+import { useSelector } from "react-redux";
+import { cartReducerInitialState } from "../types/reducer-types";
 
 interface PropsType {
   user: User | null;
 }
 
 const Header = ({ user }: PropsType) => {
+  const { cartItems } = useSelector(
+    (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
+  );
+
   const [open, setOpen] = useState(false);
 
   const logoutHandler = async () => {
@@ -46,8 +52,9 @@ const Header = ({ user }: PropsType) => {
             <BiHeart />
           </Link>
 
-          <Link to="/cart">
+          <Link className="cart-icon" to="/cart">
             <HiOutlineShoppingBag />
+            {cartItems.length > 0 && <p>{cartItems.length}</p>}
           </Link>
 
           {user?._id ? (

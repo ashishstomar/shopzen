@@ -1,28 +1,42 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { FcHighPriority } from "react-icons/fc";
-import CartItem from "../components/CartItem";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-
-const cartItems = [
-  {
-    photo:
-      "https://inventstore.in/wp-content/uploads/2024/03/MacBook_Air_13_in_M3_Midnight_PDP_Image_Position_1__en-IN-scaled.webp",
-    _id: "adsdsddasdsad",
-    name: "Macbook Air",
-    price: 89990,
-    stock: 10,
-    quantity: 4,
-  },
-];
-const subtotal = 4000;
-const tax = Math.round(subtotal * 0.18);
-const discount = (subtotal + tax) * 0.05;
-const shippingCharges = 199;
-const total = subtotal + tax + shippingCharges;
+import CartItemComponent from "../components/CartItem";
+import {
+  addToCart,
+  calculatePrice,
+  removeCartItem,
+} from "../redux/reducer/cartReducer";
+import { cartReducerInitialState } from "../types/reducer-types";
+import { CartItem } from "../types/types";
 
 const Cart = () => {
+  const { cartItems, subtotal, tax, total, shippingCharges, discount } =
+    useSelector(
+      (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
+    );
+
+  const dispatch = useDispatch();
+
   const [couponCode, setCouponCode] = useState<string>("");
   const [isValidCode, setIsValidCode] = useState<boolean>(false);
+
+  const incrementHandler = (cartItem: CartItem) => {
+    if (cartItem.quantity >= cartItem.stock) return;
+    dispatch(addToCart({ ...cartItem, quantity: cartItem.quantity + 1 }));
+  };
+
+  const decrementHandler = (cartItem: CartItem) => {
+    if (cartItem.quantity <= 1) return;
+    dispatch(addToCart({ ...cartItem, quantity: cartItem.quantity - 1 }));
+  };
+
+  const deleteHandler = (productId: string) => {
+    dispatch(removeCartItem(productId));
+    toast.success("Product deleted from cart");
+  };
 
   useEffect(() => {
     const timeOutID = setTimeout(() => {
@@ -35,11 +49,24 @@ const Cart = () => {
       setIsValidCode(false);
     };
   }, [couponCode]);
+
+  useEffect(() => {
+    dispatch(calculatePrice());
+  }, [cartItems]);
+
   return (
     <div className="cart">
       <main>
         {cartItems.length > 0 ? (
-          cartItems.map((item, i) => <CartItem key={i} cartItem={item} />)
+          cartItems.map((item, i) => (
+            <CartItemComponent
+              key={i}
+              cartItem={item}
+              incrementHandler={incrementHandler}
+              decrementHandler={decrementHandler}
+              deleteHandler={deleteHandler}
+            />
+          ))
         ) : (
           <h1>Empty cart</h1>
         )}
