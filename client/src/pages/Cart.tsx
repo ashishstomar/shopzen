@@ -6,11 +6,14 @@ import { Link } from "react-router-dom";
 import CartItemComponent from "../components/CartItem";
 import {
   addToCart,
+  applyDiscount,
   calculatePrice,
   removeCartItem,
 } from "../redux/reducer/cartReducer";
 import { cartReducerInitialState } from "../types/reducer-types";
 import { CartItem } from "../types/types";
+import axios from "axios";
+import { server } from "../redux/store";
 
 const Cart = () => {
   const { cartItems, subtotal, tax, total, shippingCharges, discount } =
@@ -39,13 +42,27 @@ const Cart = () => {
   };
 
   useEffect(() => {
+    const { token, cancel } = axios.CancelToken.source();
     const timeOutID = setTimeout(() => {
-      if (Math.random() > 0.5) setIsValidCode(true);
-      else setIsValidCode(false);
+      axios
+        .get(`${server}/api/v1/payment/discount?coupon=${couponCode}`, {
+          cancelToken: token,
+        })
+        .then((res) => {
+          dispatch(applyDiscount(res.data.discount));
+          setIsValidCode(true);
+          dispatch(calculatePrice());
+        })
+        .catch(() => {
+          dispatch(applyDiscount(0));
+          setIsValidCode(false);
+          dispatch(calculatePrice());
+        });
     }, 1000);
 
     return () => {
       clearTimeout(timeOutID);
+      cancel();
       setIsValidCode(false);
     };
   }, [couponCode]);
@@ -71,38 +88,40 @@ const Cart = () => {
           <h1>Empty cart</h1>
         )}
       </main>
-      <aside>
-        <p>Subtotal: ₹{subtotal}</p>
-        <p>Shipping Charges: ₹{shippingCharges}</p>
-        <p>Tax: ₹{tax}</p>
-        <p>
-          Discount:
-          <em className="green">₹{discount} </em>
-        </p>
-        <p>
-          <b>Total: ₹{total}</b>
-        </p>
-        <input
-          type="text"
-          value={couponCode}
-          placeholder="Coupon"
-          onChange={(e) => setCouponCode(e.target.value)}
-        />
+      {cartItems.length > 0 && (
+        <aside>
+          <p>Subtotal: ₹{subtotal}</p>
+          <p>Shipping Charges: ₹{shippingCharges}</p>
+          <p>Tax: ₹{tax}</p>
+          <p>
+            Discount:
+            <em className="green">₹{discount} </em>
+          </p>
+          <p>
+            <b>Total: ₹{total}</b>
+          </p>
+          <input
+            type="text"
+            value={couponCode}
+            placeholder="Coupon"
+            onChange={(e) => setCouponCode(e.target.value)}
+          />
 
-        {couponCode &&
-          (isValidCode ? (
-            <span className="green">
-              ₹{discount} off using <code>{couponCode}</code>
-            </span>
-          ) : (
-            <span className="red">
-              <FcHighPriority />
-              Coupon code is invalid!
-            </span>
-          ))}
+          {couponCode &&
+            (isValidCode ? (
+              <span className="green">
+                ₹{discount} off using <code>{couponCode}</code>
+              </span>
+            ) : (
+              <span className="red">
+                <FcHighPriority />
+                Coupon code is invalid!
+              </span>
+            ))}
 
-        {cartItems.length > 0 && <Link to="/shipping">Checkout</Link>}
-      </aside>
+          <Link to="/shipping">Checkout</Link>
+        </aside>
+      )}
     </div>
   );
 };
