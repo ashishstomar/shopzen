@@ -1,4 +1,4 @@
-import { Product, User } from "./types";
+import { CartItem, Order, Product, ShippingInfo, User } from "./types";
 
 export type MessageResponse = {
   success: boolean;
@@ -53,6 +53,21 @@ export type UpdateProductRequest = {
 export type DeleteProductRequest = {
   userId: string;
   productId: string;
+};
+
+export type UpdateOrderRequest = {
+  userId: string;
+  orderId: string;
+};
+
+export type AllOrderssResponse = {
+  success: boolean;
+  orders: Order[];
+};
+
+export type OrderInfoResponse = {
+  success: boolean;
+  order: Order;
 };
 
 export type CustomError = {

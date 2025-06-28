@@ -2,7 +2,8 @@ export type OrderItemType = {
   name: string;
   photo: string;
   price: number;
-  qty: number;
+  quantity: number;
+  productId: string;
   _id: string;
 };
 

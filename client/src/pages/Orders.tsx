@@ -1,7 +1,13 @@
+import { ReactElement, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import TableHOC from "../components/admin/TableHOC";
-import { ReactElement, useState } from "react";
 import { Column } from "react-table";
+import TableHOC from "../components/admin/TableHOC";
+import { Skeleton } from "../components/Loading";
+import { useMyOrdersQuery } from "../redux/api/orderAPI";
+import { CustomError } from "../types/api-types";
+import { userReducerInitialState } from "../types/reducer-types";
 
 type DataType = {
   _id: string;
@@ -39,16 +45,41 @@ const column: Column<DataType>[] = [
   },
 ];
 const Orders = () => {
-  const [rows] = useState<DataType[]>([
-    {
-      _id: "olgjkwfsrf",
-      amount: 89990,
-      quantity: 1,
-      discount: 10000,
-      status: <span className="red">Processing</span>,
-      action: <Link to="order/olgjkwfsrf">View</Link>,
-    },
-  ]);
+  const { user } = useSelector(
+    (state: { userReducer: userReducerInitialState }) => state.userReducer
+  );
+
+  const { isLoading, data, isError, error } = useMyOrdersQuery(user?._id!);
+
+  const [rows, setRows] = useState<DataType[]>([]);
+
+  if (isError) toast.error((error as CustomError).data.message);
+
+  useEffect(() => {
+    if (data)
+      setRows(
+        data.orders.map((item) => ({
+          _id: item._id,
+          amount: item.total,
+          discount: item.discount,
+          quantity: item.orderItems.length,
+          status: (
+            <span
+              className={
+                item.status === "Processing"
+                  ? "red"
+                  : item.status === "Shipped"
+                  ? "green"
+                  : "purple"
+              }
+            >
+              {item.status}
+            </span>
+          ),
+          action: <Link to={`/admin/transaction/${item._id}`}>Manage</Link>,
+        }))
+      );
+  }, [data]);
 
   const Table = TableHOC<DataType>(
     column,
@@ -60,7 +91,7 @@ const Orders = () => {
   return (
     <div className="container">
       <h1>My Orders</h1>
-      {Table}
+      {isLoading ? <Skeleton length={16} /> : Table}
     </div>
   );
 };
