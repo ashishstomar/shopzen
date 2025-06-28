@@ -161,6 +161,15 @@ $color3: #ed7966;
   }
 }
 
+.not-found-page {
+  @include flex(column);
+  height: 80vh;
+  > svg {
+    font-size: 6rem;
+    color: #d30303;
+  }
+}
+
 .admin-wrapper {
   @include grid(1fr 4fr, 2rem);
   height: 100vh;

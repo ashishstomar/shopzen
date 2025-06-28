@@ -7,7 +7,7 @@ import {
 } from "../../../redux/api/productAPI";
 import { useSelector } from "react-redux";
 import { userReducerInitialState } from "../../../types/reducer-types";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { server } from "../../../redux/store";
 import { Skeleton } from "../../../components/Loading";
 import { responseToast } from "../../../utils/features";
@@ -21,7 +21,7 @@ const ManageProduct = () => {
   const params = useParams();
   const navigate = useNavigate();
 
-  const { data, isLoading } = useProductInfoQuery(params.id!);
+  const { data, isLoading, isError } = useProductInfoQuery(params.id!);
 
   const { photo, category, name, stock, price } = data?.product || {
     photo: "",
@@ -96,6 +96,8 @@ const ManageProduct = () => {
       setCategoryUpdate(data.product.category);
     }
   }, [data]);
+
+  if (isError) return <Navigate to={"/404"} />;
 
   return (
     <div className="admin-wrapper">
