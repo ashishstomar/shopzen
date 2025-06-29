@@ -61,7 +61,7 @@ export type ShippingInfoType = {
   city: string;
   state: string;
   country: string;
-  pincode: number;
+  pinCode: number;
 };
 
 export interface NewOrderRequestBody {
