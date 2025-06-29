@@ -1,27 +1,59 @@
 import { ChangeEvent, useEffect, useState } from "react";
 import { BiArrowBack } from "react-icons/bi";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { cartReducerInitialState } from "../types/reducer-types";
+import { server } from "../redux/store";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { saveShippingInfo } from "../redux/reducer/cartReducer";
 
 const Shipping = () => {
-  const { cartItems } = useSelector(
+  const { cartItems, total } = useSelector(
     (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
   );
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   const [shippingInfo, setShippingInfo] = useState({
     address: "",
     city: "",
     state: "",
     country: "",
-    pin: "",
+    pinCode: "",
   });
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     setShippingInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const submitHandler = async (e: ChangeEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    dispatch(saveShippingInfo(shippingInfo));
+
+    try {
+      const { data } = await axios.post(
+        `${server}/api/v1/payment/create`,
+        {
+          amount: total,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      navigate("/checkout", {
+        state: data.clientSecret,
+      });
+    } catch (error) {
+      toast.error("Something Went wrong!");
+    }
   };
 
   useEffect(() => {
@@ -34,7 +66,7 @@ const Shipping = () => {
         <BiArrowBack />
       </button>
 
-      <form>
+      <form onSubmit={submitHandler}>
         <h1>Shipping Address</h1>
         <input
           placeholder="Address"
@@ -73,8 +105,8 @@ const Shipping = () => {
         <input
           placeholder="Pin Code"
           required
-          name="pin"
-          value={shippingInfo.pin}
+          name="pinCode"
+          value={shippingInfo.pinCode}
           onChange={(e) => handleChange(e)}
         />
         <button type="submit">PAY NOW</button>

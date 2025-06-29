@@ -55,6 +55,17 @@ export type DeleteProductRequest = {
   productId: string;
 };
 
+export type NewOrderRequest = {
+  shippingInfo: ShippingInfo;
+  orderItems: CartItem[];
+  subtotal: number;
+  tax: number;
+  shippingCharges: number;
+  discount: number;
+  total: number;
+  user: string;
+};
+
 export type UpdateOrderRequest = {
   userId: string;
   orderId: string;

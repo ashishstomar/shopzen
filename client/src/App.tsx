@@ -19,6 +19,7 @@ const Login = lazy(() => import("./pages/Login"));
 const Orders = lazy(() => import("./pages/Orders"));
 const OrderInfo = lazy(() => import("./pages/OrderInfo"));
 const NotFound404 = lazy(() => import("./pages/NotFound404"));
+const Checkout = lazy(() => import("./pages/Checkout"));
 
 //Import Admin routes
 const Dashboard = lazy(() => import("./pages/admin/Dashboard"));
@@ -82,6 +83,7 @@ const App = () => {
             <Route path="/shipping" element={<Shipping />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/orders/:id" element={<OrderInfo />} />
+            <Route path="/checkout" element={<Checkout />} />
           </Route>
           {/* Admin Routes */}
           <Route

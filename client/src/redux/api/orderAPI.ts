@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
   AllOrderssResponse,
   MessageResponse,
+  NewOrderRequest,
   OrderInfoResponse,
   UpdateOrderRequest,
 } from "../../types/api-types";
@@ -13,6 +14,15 @@ export const orderAPI = createApi({
   }),
   tagTypes: ["orders"],
   endpoints: (builder) => ({
+    newOrder: builder.mutation<MessageResponse, NewOrderRequest>({
+      query: (order) => ({
+        url: "new",
+        method: "POST",
+        body: order,
+      }),
+      invalidatesTags: ["orders"],
+    }),
+
     updateOrder: builder.mutation<MessageResponse, UpdateOrderRequest>({
       query: ({ userId, orderId }) => ({
         url: `${orderId}?id=${userId}`,
@@ -30,7 +40,7 @@ export const orderAPI = createApi({
     }),
 
     myOrders: builder.query<AllOrderssResponse, string>({
-      query: (id) => `my?id=${id}`,
+      query: (id) => `info?id=${id}`,
       providesTags: ["orders"],
     }),
     allOrders: builder.query<AllOrderssResponse, string>({
@@ -45,6 +55,7 @@ export const orderAPI = createApi({
 });
 
 export const {
+  useNewOrderMutation,
   useUpdateOrderMutation,
   useDeleteOrderMutation,
   useMyOrdersQuery,

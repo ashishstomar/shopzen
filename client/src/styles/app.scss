@@ -170,6 +170,21 @@ $color3: #ed7966;
   }
 }
 
+.checkout-wrapper {
+  max-width: 480px;
+  width: 100%;
+  margin: auto;
+  > form {
+    @include flex(column, flex-start, stretch, 2rem);
+
+    > button {
+      @include btn(1rem, 5px, rgb(89, 56, 252), rgb(255, 255, 255));
+      width: 100%;
+      font-size: 1.1rem;
+    }
+  }
+}
+
 .admin-wrapper {
   @include grid(1fr 4fr, 2rem);
   height: 100vh;
