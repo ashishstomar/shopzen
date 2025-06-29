@@ -21,3 +21,5 @@ export const store = configureStore({
       .concat(productAPI.middleware)
       .concat(orderAPI.middleware),
 });
+
+export type StoreState = ReturnType<typeof store.getState>;

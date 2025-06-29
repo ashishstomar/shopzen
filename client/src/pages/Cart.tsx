@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FcHighPriority } from "react-icons/fc";
@@ -10,16 +11,12 @@ import {
   calculatePrice,
   removeCartItem,
 } from "../redux/reducer/cartReducer";
-import { cartReducerInitialState } from "../types/reducer-types";
+import { server, StoreState } from "../redux/store";
 import { CartItem } from "../types/types";
-import axios from "axios";
-import { server } from "../redux/store";
 
 const Cart = () => {
   const { cartItems, subtotal, tax, total, shippingCharges, discount } =
-    useSelector(
-      (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
-    );
+    useSelector((state: StoreState) => state.cartReducer);
 
   const dispatch = useDispatch();
 

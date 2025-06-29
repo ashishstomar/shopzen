@@ -7,16 +7,13 @@ import {
 import { loadStripe } from "@stripe/stripe-js";
 import { FormEvent, useState } from "react";
 import toast from "react-hot-toast";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { NewOrderRequest } from "../types/api-types";
 import { useDispatch, useSelector } from "react-redux";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useNewOrderMutation } from "../redux/api/orderAPI";
 import { resetCart } from "../redux/reducer/cartReducer";
+import { StoreState } from "../redux/store";
+import { NewOrderRequest } from "../types/api-types";
 import { responseToast } from "../utils/features";
-import {
-  cartReducerInitialState,
-  userReducerInitialState,
-} from "../types/reducer-types";
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_KEY);
 
@@ -26,9 +23,7 @@ const CheckOutForm = () => {
   const elements = useElements();
   const dispatch = useDispatch();
 
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
 
   const {
     shippingInfo,
@@ -38,9 +33,7 @@ const CheckOutForm = () => {
     discount,
     shippingCharges,
     total,
-  } = useSelector(
-    (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
-  );
+  } = useSelector((state: StoreState) => state.cartReducer);
 
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 

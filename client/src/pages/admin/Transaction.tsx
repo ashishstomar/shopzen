@@ -7,8 +7,8 @@ import Sidebar from "../../components/admin/Sidebar";
 import TableHOC from "../../components/admin/TableHOC";
 import { Skeleton } from "../../components/Loading";
 import { useAllOrdersQuery } from "../../redux/api/orderAPI";
+import { StoreState } from "../../redux/store";
 import { CustomError } from "../../types/api-types";
-import { userReducerInitialState } from "../../types/reducer-types";
 
 interface DataType {
   user: string;
@@ -47,9 +47,7 @@ const columns: Column<DataType>[] = [
 ];
 
 const Transaction = () => {
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
 
   const { isLoading, data, isError, error } = useAllOrdersQuery(user?._id!);
 

@@ -1,22 +1,19 @@
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { FaTrash } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../../components/admin/Sidebar";
-import { useState, ChangeEvent, FormEvent, useEffect } from "react";
+import { Skeleton } from "../../../components/Loading";
 import {
   useDeleteProductMutation,
   useProductInfoQuery,
   useUpdateProductMutation,
 } from "../../../redux/api/productAPI";
-import { useSelector } from "react-redux";
-import { userReducerInitialState } from "../../../types/reducer-types";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { server } from "../../../redux/store";
-import { Skeleton } from "../../../components/Loading";
+import { server, StoreState } from "../../../redux/store";
 import { responseToast } from "../../../utils/features";
-import { FaTrash } from "react-icons/fa";
 
 const ManageProduct = () => {
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
 
   const params = useParams();
   const navigate = useNavigate();

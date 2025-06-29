@@ -1,16 +1,15 @@
+import axios from "axios";
 import { ChangeEvent, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { BiArrowBack } from "react-icons/bi";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { cartReducerInitialState } from "../types/reducer-types";
-import { server } from "../redux/store";
-import axios from "axios";
-import toast from "react-hot-toast";
 import { saveShippingInfo } from "../redux/reducer/cartReducer";
+import { server, StoreState } from "../redux/store";
 
 const Shipping = () => {
   const { cartItems, total } = useSelector(
-    (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
+    (state: StoreState) => state.cartReducer
   );
 
   const navigate = useNavigate();

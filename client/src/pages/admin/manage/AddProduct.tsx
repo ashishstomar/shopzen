@@ -1,15 +1,13 @@
+import { ChangeEvent, FormEvent, useState } from "react";
 import { useSelector } from "react-redux";
-import Sidebar from "../../../components/admin/Sidebar";
-import { useState, ChangeEvent, FormEvent } from "react";
-import { userReducerInitialState } from "../../../types/reducer-types";
-import { useCreateProductsMutation } from "../../../redux/api/productAPI";
-import { responseToast } from "../../../utils/features";
 import { useNavigate } from "react-router-dom";
+import Sidebar from "../../../components/admin/Sidebar";
+import { useCreateProductsMutation } from "../../../redux/api/productAPI";
+import { StoreState } from "../../../redux/store";
+import { responseToast } from "../../../utils/features";
 
 const Addproduct = () => {
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
 
   const [name, setName] = useState<string>("");
   const [price, setPrice] = useState<number>();

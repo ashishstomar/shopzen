@@ -1,4 +1,6 @@
+import { signOut } from "firebase/auth";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { AiOutlineMenu } from "react-icons/ai";
 import { BiHeart, BiUser } from "react-icons/bi";
 import {
@@ -9,22 +11,18 @@ import {
 } from "react-icons/fa";
 import { GrContact } from "react-icons/gr";
 import { HiOutlineShoppingBag } from "react-icons/hi";
-import { Link } from "react-router-dom";
-import { User } from "../types/types";
-import { signOut } from "firebase/auth";
-import { auth } from "../firebase";
-import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
-import { cartReducerInitialState } from "../types/reducer-types";
+import { Link } from "react-router-dom";
+import { auth } from "../firebase";
+import { StoreState } from "../redux/store";
+import { User } from "../types/types";
 
 interface PropsType {
   user: User | null;
 }
 
 const Header = ({ user }: PropsType) => {
-  const { cartItems } = useSelector(
-    (state: { cartReducer: cartReducerInitialState }) => state.cartReducer
-  );
+  const { cartItems } = useSelector((state: StoreState) => state.cartReducer);
 
   const [open, setOpen] = useState(false);
 

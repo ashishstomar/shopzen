@@ -9,9 +9,8 @@ import { FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { Skeleton } from "../../components/Loading";
 import { useAllProductsQuery } from "../../redux/api/productAPI";
-import { server } from "../../redux/store";
+import { server, StoreState } from "../../redux/store";
 import { CustomError } from "../../types/api-types";
-import { userReducerInitialState } from "../../types/reducer-types";
 
 interface DataType {
   photo: ReactElement;
@@ -45,9 +44,7 @@ const columns: Column<DataType>[] = [
 ];
 
 const Products = () => {
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
   const { data, isLoading, isError, error } = useAllProductsQuery(user?._id!);
 
   const [rows, setRows] = useState<DataType[]>([]);

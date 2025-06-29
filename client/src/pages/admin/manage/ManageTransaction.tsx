@@ -9,8 +9,7 @@ import {
   useOrderInfoQuery,
   useUpdateOrderMutation,
 } from "../../../redux/api/orderAPI";
-import { server } from "../../../redux/store";
-import { userReducerInitialState } from "../../../types/reducer-types";
+import { server, StoreState } from "../../../redux/store";
 import { Order } from "../../../types/types";
 import { responseToast } from "../../../utils/features";
 
@@ -34,9 +33,7 @@ const defaultData: Order = {
 };
 
 const ManageTransaction = () => {
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
   const params = useParams();
   const navigate = useNavigate();
 

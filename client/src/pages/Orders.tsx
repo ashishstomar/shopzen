@@ -6,8 +6,8 @@ import { Column } from "react-table";
 import TableHOC from "../components/admin/TableHOC";
 import { Skeleton } from "../components/Loading";
 import { useMyOrdersQuery } from "../redux/api/orderAPI";
+import { StoreState } from "../redux/store";
 import { CustomError } from "../types/api-types";
-import { userReducerInitialState } from "../types/reducer-types";
 
 type DataType = {
   _id: string;
@@ -45,9 +45,7 @@ const column: Column<DataType>[] = [
   },
 ];
 const Orders = () => {
-  const { user } = useSelector(
-    (state: { userReducer: userReducerInitialState }) => state.userReducer
-  );
+  const { user } = useSelector((state: StoreState) => state.userReducer);
 
   const { isLoading, data, isError, error } = useMyOrdersQuery(user?._id!);
 
