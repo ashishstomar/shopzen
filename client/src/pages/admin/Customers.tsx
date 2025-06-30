@@ -1,13 +1,23 @@
-import { ReactElement, useCallback, useState } from "react";
+import { ReactElement, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { FaTrash } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { Column } from "react-table";
 import Sidebar from "../../components/admin/Sidebar";
 import TableHOC from "../../components/admin/TableHOC";
-import { Column } from "react-table";
-import { FaTrash } from "react-icons/fa";
+import { Skeleton } from "../../components/Loading";
+import {
+  useAllUsersQuery,
+  useDeleteUserMutation,
+} from "../../redux/api/userAPI";
+import { StoreState } from "../../redux/store";
+import { CustomError } from "../../types/api-types";
+import { responseToast } from "../../utils/features";
 
 interface DataType {
   avatar: ReactElement;
   name: string;
-  mail: string;
+  email: string;
   gender: string;
   role: string;
   action: ReactElement;
@@ -24,7 +34,7 @@ const columns: Column<DataType>[] = [
   },
   {
     Header: "Mail",
-    accessor: "mail",
+    accessor: "email",
   },
   {
     Header: "Gender",
@@ -40,81 +50,62 @@ const columns: Column<DataType>[] = [
   },
 ];
 
-const img1 = "https://www.svgrepo.com/show/429229/avatar-female-headset-2.svg";
-const img2 = "https://www.svgrepo.com/show/429224/avatar-fashion-female-3.svg";
-const img3 = "https://www.svgrepo.com/show/429236/avatar-cap-fashion.svg";
-const img4 = "https://www.svgrepo.com/show/429228/avatar-female-person.svg";
-
-const arr: DataType[] = [
-  {
-    avatar: <img style={{ borderRadius: "50%" }} src={img1} alt="user" />,
-    name: "Pehal Sharma",
-    mail: "pehalsharma@examplemail.com",
-    gender: "female",
-    role: "user",
-    action: (
-      <button>
-        <FaTrash />
-      </button>
-    ),
-  },
-  {
-    avatar: <img style={{ borderRadius: "50%" }} src={img2} alt="user" />,
-    name: "Neeti Kapur",
-    mail: "neetikapur@examplemail.com",
-    gender: "female",
-    role: "user",
-    action: (
-      <button>
-        <FaTrash />
-      </button>
-    ),
-  },
-  {
-    avatar: <img style={{ borderRadius: "50%" }} src={img3} alt="user" />,
-    name: "Gaurav Katare",
-    mail: "kataregaurav@examplemail.com",
-    gender: "male",
-    role: "user",
-    action: (
-      <button>
-        <FaTrash />
-      </button>
-    ),
-  },
-  {
-    avatar: <img style={{ borderRadius: "50%" }} src={img4} alt="user" />,
-    name: "Yogi Pandu",
-    mail: "yogipandu@examplemail.com",
-    gender: "male",
-    role: "user",
-    action: (
-      <button>
-        <FaTrash />
-      </button>
-    ),
-  },
-];
-
 const Customers = () => {
-  const [data] = useState<DataType[]>(arr);
+  const { user } = useSelector((state: StoreState) => state.userReducer);
 
-  const Table = useCallback(
-    TableHOC<DataType>(
-      columns,
-      data,
-      "dashboard-product-box",
-      "Customers",
-      true
-    ),
-    []
-  );
+  const { isLoading, data, isError, error } = useAllUsersQuery(user?._id!);
+
+  const [rows, setRows] = useState<DataType[]>([]);
+
+  const [deleteUser] = useDeleteUserMutation();
+
+  const deleteHandler = async (userId: string) => {
+    const res = await deleteUser({ userId, adminUserId: user?._id! });
+
+    responseToast(res, null, "");
+  };
+
+  if (isError) toast.error((error as CustomError).data.message);
+
+  useEffect(() => {
+    if (data)
+      setRows(
+        data.users.map((item) => ({
+          avatar: (
+            <img
+              style={{
+                borderRadius: "50%",
+              }}
+              src={item.photo}
+              referrerPolicy="no-referrer"
+              alt={item.name}
+            />
+          ),
+          name: item.name,
+          email: item.email,
+          gender: item.gender,
+          role: item.role,
+          action: (
+            <button onClick={() => deleteHandler(item._id)}>
+              <FaTrash />
+            </button>
+          ),
+        }))
+      );
+  }, [data]);
+
+  const Table = TableHOC<DataType>(
+    columns,
+    rows,
+    "dashboard-product-box",
+    "Customers",
+    rows.length > 6
+  )();
+
   return (
     <div className="admin-wrapper">
       <Sidebar />
-      <main>
-        <Table />
-      </main>
+      <main>{isLoading ? <Skeleton length={16} /> : Table}</main>
     </div>
   );
 };

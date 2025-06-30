@@ -5,6 +5,11 @@ export type MessageResponse = {
   message: string;
 };
 
+export type AllUsersResponse = {
+  success: boolean;
+  users: User[];
+};
+
 export type UserResponse = {
   success: boolean;
   user: User;
@@ -39,6 +44,16 @@ export type ProductInfoResponse = {
   product: Product;
 };
 
+export type AllOrderssResponse = {
+  success: boolean;
+  orders: Order[];
+};
+
+export type OrderInfoResponse = {
+  success: boolean;
+  order: Order;
+};
+
 export type CreateProductRequest = {
   id: string;
   formData: FormData;
@@ -71,14 +86,9 @@ export type UpdateOrderRequest = {
   orderId: string;
 };
 
-export type AllOrderssResponse = {
-  success: boolean;
-  orders: Order[];
-};
-
-export type OrderInfoResponse = {
-  success: boolean;
-  order: Order;
+export type DeleteUserRequest = {
+  userId: string;
+  adminUserId: string;
 };
 
 export type CustomError = {
