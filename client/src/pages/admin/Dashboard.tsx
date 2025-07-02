@@ -1,106 +1,132 @@
-import { BsSearch } from "react-icons/bs";
-import Sidebar from "../../components/admin/Sidebar";
 import { useState } from "react";
-import { FaRegBell } from "react-icons/fa";
-import userImg from "../../assets/images/user.svg";
-import inventoryData from "../../assets/data.json";
-import { HiTrendingDown, HiTrendingUp } from "react-icons/hi";
-import { BarChart, DoughnutChart } from "../../components/admin/Charts";
+import toast from "react-hot-toast";
 import { BiMaleFemale } from "react-icons/bi";
+import { BsSearch } from "react-icons/bs";
+import { FaRegBell } from "react-icons/fa";
+import { HiTrendingDown, HiTrendingUp } from "react-icons/hi";
+import { useSelector } from "react-redux";
+import userImg from "../../assets/images/user.svg";
+import { BarChart, DoughnutChart } from "../../components/admin/Charts";
 import DashboardTable from "../../components/admin/DashboardTable";
+import Sidebar from "../../components/admin/Sidebar";
+import { Skeleton } from "../../components/Loading";
+import { useStatsQuery } from "../../redux/api/dashboardAPI";
+import { StoreState } from "../../redux/store";
+import { CustomError } from "../../types/api-types";
 
 const Dashboard = () => {
+  const { user } = useSelector((state: StoreState) => state.userReducer);
+  const { isLoading, data, error, isError } = useStatsQuery(user?._id!);
+  console.log("USER:", user);
   const [input, setInput] = useState("");
 
+  const stats = data?.stats!;
+
+  if (isError) toast.error((error as CustomError).data.message);
   return (
     <div className="admin-wrapper">
       <Sidebar />
       <main className="dashboard">
-        <div className="bar">
-          <BsSearch />
-          <input
-            type="text"
-            placeholder="Search"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-          <FaRegBell />
-          <img src={userImg} />
-        </div>
-        <div>
-          <section className="widget-container">
-            <WidgetItem
-              percent={40}
-              value={2800}
-              title="Revenue"
-              color="rgb(0,115,255)"
-            />
-            <WidgetItem
-              percent={70}
-              value={3000}
-              title="Revenue"
-              color="rgb(4, 255, 63)"
-            />
-            <WidgetItem
-              percent={-30}
-              value={1500}
-              title="Revenue"
-              color="rgb(255, 5, 5)"
-            />
-            <WidgetItem
-              percent={20}
-              value={2000}
-              title="Revenue"
-              color="rgb(0,115,255)"
-            />
-          </section>
-        </div>
-        <section className="graph-container">
-          <div className="chart-revenue">
-            <h2>Revenue & Transactions</h2>
-            <div>
-              <BarChart
-                data_1={[900, 400, 203, 404, 204, 402, 608]}
-                data_2={[300, 200, 103, 504, 104, 890, 444]}
-                title_1="Hello"
-                title_2="bhai"
-                bgColor_1="rgb(0,115,255)"
-                bgColor_2="rgba(53,162,235,0.8)"
+        {isLoading ? (
+          <Skeleton length={20} />
+        ) : (
+          <>
+            {" "}
+            <div className="bar">
+              <BsSearch />
+              <input
+                type="text"
+                placeholder="Search"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+              />
+              <FaRegBell />
+              <img
+                src={user?.photo || userImg}
+                alt={user?.name}
+                referrerPolicy="no-referrer"
               />
             </div>
-          </div>
-          <div className="inventory">
-            <h2>Inventory</h2>
             <div>
-              {inventoryData.inventoryItems.map((item) => (
-                <InventoryItem
-                  key={item.title}
-                  title={item.title}
-                  value={item.value}
-                  color={`hsl(${item.value * 4}, ${item.value}%, 50%)`}
+              <section className="widget-container">
+                <WidgetItem
+                  percent={stats.percentChange.revenue}
+                  value={stats.count.revenue}
+                  title="Revenue"
+                  color="rgb(0,115,255)"
                 />
-              ))}
+                <WidgetItem
+                  percent={stats.percentChange.user}
+                  value={stats.count.user}
+                  title="Users"
+                  color="rgb(4, 255, 63)"
+                />
+                <WidgetItem
+                  percent={stats.percentChange.order}
+                  value={stats.count.order}
+                  title="Transactions"
+                  color="rgb(255, 5, 5)"
+                />
+                <WidgetItem
+                  percent={stats.percentChange.product}
+                  value={stats.count.product}
+                  title="Products"
+                  color="rgb(0,115,255)"
+                />
+              </section>
             </div>
-          </div>
-        </section>
-        <section className="transaction-container">
-          <div className="gender-ratio">
-            <h2>Gender Ratio</h2>
-            <DoughnutChart
-              labels={["Female", "Male"]}
-              data={[12, 29]}
-              backgroundColor={[
-                "hsl(340, 81.50%, 55.50%)",
-                "rgba(45, 160, 236, 0.8)",
-              ]}
-              cutout={90}
-            />
-            <p>
-              <BiMaleFemale />
-            </p>
-          </div>
-          <DashboardTable data={inventoryData.transactions} />
-        </section>
+            <section className="graph-container">
+              <div className="chart-revenue">
+                <h2>Revenue & Transactions</h2>
+                <div>
+                  <BarChart
+                    data_1={stats.chart.revenue}
+                    data_2={stats.chart.order}
+                    title_1="Revenue"
+                    title_2="Transaction"
+                    bgColor_1="rgb(0,115,255)"
+                    bgColor_2="rgba(53,162,235,0.8)"
+                  />
+                </div>
+              </div>
+              <div className="inventory">
+                <h2>Inventory</h2>
+                <div>
+                  {stats.categoryCount.map((item) => {
+                    const [title, value] = Object.entries(item)[0];
+
+                    return (
+                      <InventoryItem
+                        key={title}
+                        title={title}
+                        value={value}
+                        color={`hsl(${value * 4}, ${value}%, 50%)`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+            <section className="transaction-container">
+              <div className="gender-ratio">
+                <h2>Gender Ratio</h2>
+                <DoughnutChart
+                  labels={["Female", "Male"]}
+                  data={[stats.userRatio.female, stats.userRatio.male]}
+                  backgroundColor={[
+                    "hsl(340, 81.50%, 55.50%)",
+                    "rgba(45, 160, 236, 0.8)",
+                  ]}
+                  cutout={90}
+                />
+                <p>
+                  <BiMaleFemale />
+                </p>
+              </div>
+              <DashboardTable data={stats.latestTransactions} />
+            </section>
+          </>
+        )}
       </main>
     </div>
   );
@@ -127,11 +153,11 @@ const WidgetItem = ({
       <h4>{amount ? `$${value}` : value} </h4>
       {percent > 0 ? (
         <span className="green">
-          <HiTrendingUp /> + {percent}%{" "}
+          <HiTrendingUp /> + {`${percent > 10000 ? 9999 : percent}%`}
         </span>
       ) : (
         <span className="red">
-          <HiTrendingDown /> {percent}%{" "}
+          <HiTrendingDown /> {`${percent < -10000 ? -9999 : percent}%`}
         </span>
       )}
     </div>
@@ -143,7 +169,10 @@ const WidgetItem = ({
         }deg, rgb(243, 243, 243) 0)`,
       }}
     >
-      <span style={{ color: color }}>{percent}%</span>
+      <span style={{ color: color }}>
+        {percent > 0 && `${percent > 10000 ? 9999 : percent}%`}
+        {percent < 0 && `${percent < -10000 ? -9999 : percent}%`}
+      </span>
     </div>
   </article>
 );

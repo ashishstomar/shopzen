@@ -48,3 +48,34 @@ export type Order = {
   user: { name: string; _id: string };
   _id: string;
 };
+
+type PercentChangeAndCount = {
+  revenue: number;
+  product: number;
+  user: number;
+  order: number;
+};
+
+type latestTransactions = {
+  _id: string;
+  discount: number;
+  amount: number;
+  quantity: number;
+  status: string;
+};
+
+export type Stats = {
+  categoryCount: Record<string, number>[];
+  percentChange: PercentChangeAndCount;
+  count: PercentChangeAndCount;
+
+  chart: {
+    order: number[];
+    revenue: number[];
+  };
+  userRatio: {
+    male: number;
+    female: number;
+  };
+  latestTransactions: latestTransactions[];
+};

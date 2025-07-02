@@ -2,9 +2,9 @@ import { Column } from "react-table";
 import TableHOC from "./TableHOC";
 
 interface DataType {
-  id: string;
+  _id: string;
   amount: number;
-  qty: number;
+  quantity: number;
   discount: number;
   status: string;
 }
@@ -12,7 +12,7 @@ interface DataType {
 const columns: Column<DataType>[] = [
   {
     Header: "id",
-    accessor: "id",
+    accessor: "_id",
   },
   {
     Header: "Amount",
@@ -20,7 +20,7 @@ const columns: Column<DataType>[] = [
   },
   {
     Header: "QTY",
-    accessor: "qty",
+    accessor: "quantity",
   },
   {
     Header: "Discount",
