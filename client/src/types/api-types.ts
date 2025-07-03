@@ -1,4 +1,5 @@
 import {
+  Bar,
   CartItem,
   Order,
   Pie,
@@ -70,6 +71,11 @@ export type StatsResponse = {
 export type PieResponse = {
   success: boolean;
   charts: Pie;
+};
+
+export type BarResponse = {
+  success: boolean;
+  charts: Bar;
 };
 
 export type CreateProductRequest = {

@@ -114,3 +114,9 @@ export type Pie = {
     customer: number;
   };
 };
+
+export type Bar = {
+  users: number[];
+  products: number[];
+  orders: number[];
+};
