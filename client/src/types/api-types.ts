@@ -1,4 +1,12 @@
-import { CartItem, Order, Product, ShippingInfo, Stats, User } from "./types";
+import {
+  CartItem,
+  Order,
+  Pie,
+  Product,
+  ShippingInfo,
+  Stats,
+  User,
+} from "./types";
 
 export type MessageResponse = {
   success: boolean;
@@ -57,6 +65,11 @@ export type OrderInfoResponse = {
 export type StatsResponse = {
   success: boolean;
   stats: Stats;
+};
+
+export type PieResponse = {
+  success: boolean;
+  charts: Pie;
 };
 
 export type CreateProductRequest = {

@@ -17,7 +17,7 @@ import { CustomError } from "../../types/api-types";
 const Dashboard = () => {
   const { user } = useSelector((state: StoreState) => state.userReducer);
   const { isLoading, data, error, isError } = useStatsQuery(user?._id!);
-  console.log("USER:", user);
+
   const [input, setInput] = useState("");
 
   const stats = data?.stats!;
