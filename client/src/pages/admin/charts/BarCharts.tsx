@@ -6,21 +6,9 @@ import { useBarQuery } from "../../../redux/api/dashboardAPI";
 import toast from "react-hot-toast";
 import { CustomError } from "../../../types/api-types";
 import { Skeleton } from "../../../components/Loading";
+import { getLastMonths } from "../../../utils/features";
 
-const months = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sept",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+const { last12Months, last6Months } = getLastMonths();
 
 const BarCharts = () => {
   const { user } = useSelector((state: StoreState) => state.userReducer);
@@ -44,6 +32,7 @@ const BarCharts = () => {
               <BarChart
                 data_1={products}
                 data_2={users}
+                labels={last6Months}
                 title_1="Products"
                 title_2="Users"
                 bgColor_1={`hsla(247, 97.10%, 40.00%, 0.56)`}
@@ -60,7 +49,7 @@ const BarCharts = () => {
                 title_2=""
                 bgColor_1={`hsla(241, 97.10%, 40.00%, 0.65)`}
                 bgColor_2=""
-                labels={months}
+                labels={last12Months}
               />
               <h2>Best Selling Products & Top Customers</h2>
             </section>

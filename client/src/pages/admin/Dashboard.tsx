@@ -13,6 +13,9 @@ import { Skeleton } from "../../components/Loading";
 import { useStatsQuery } from "../../redux/api/dashboardAPI";
 import { StoreState } from "../../redux/store";
 import { CustomError } from "../../types/api-types";
+import { getLastMonths } from "../../utils/features";
+
+const { last6Months } = getLastMonths();
 
 const Dashboard = () => {
   const { user } = useSelector((state: StoreState) => state.userReducer);
@@ -82,6 +85,7 @@ const Dashboard = () => {
                   <BarChart
                     data_1={stats.chart.revenue}
                     data_2={stats.chart.order}
+                    labels={last6Months}
                     title_1="Revenue"
                     title_2="Transaction"
                     bgColor_1="rgb(0,115,255)"

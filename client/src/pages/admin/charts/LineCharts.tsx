@@ -6,21 +6,9 @@ import { Skeleton } from "../../../components/Loading";
 import { useLineQuery } from "../../../redux/api/dashboardAPI";
 import { StoreState } from "../../../redux/store";
 import { CustomError } from "../../../types/api-types";
+import { getLastMonths } from "../../../utils/features";
 
-const months = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sept",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+const { last12Months } = getLastMonths();
 
 const LineCharts = () => {
   const { user } = useSelector((state: StoreState) => state.userReducer);
@@ -48,7 +36,7 @@ const LineCharts = () => {
                 label="Users"
                 backgroundColor={`rgba(93, 53, 255, 0.31)`}
                 borderColor={`rgba(93, 53, 255, 0.83)`}
-                labels={months}
+                labels={last12Months}
               />
               <h2>Active Users</h2>
             </section>
@@ -58,7 +46,7 @@ const LineCharts = () => {
                 label="Products"
                 backgroundColor={`rgba(255, 191, 53, 0.32)`}
                 borderColor={`rgba(255, 184, 53, 0.83)`}
-                labels={months}
+                labels={last12Months}
               />
               <h2>Total SKUs </h2>
             </section>
@@ -68,7 +56,7 @@ const LineCharts = () => {
                 label="Revenue"
                 backgroundColor={`rgba(5, 255, 101, 0.23)`}
                 borderColor={`rgb(0, 254, 97)`}
-                labels={months}
+                labels={last12Months}
               />
               <h2>Total Revenue </h2>
             </section>
@@ -78,7 +66,7 @@ const LineCharts = () => {
                 label="Discount"
                 backgroundColor={`rgba(255, 53, 93, 0.44)`}
                 borderColor={`rgba(185, 0, 0, 0.83)`}
-                labels={months}
+                labels={last12Months}
               />
               <h2>Discount Alloted </h2>
             </section>
