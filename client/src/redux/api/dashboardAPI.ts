@@ -1,6 +1,11 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { BarResponse, PieResponse, StatsResponse } from "../../types/api-types";
+import {
+  BarResponse,
+  LineResponse,
+  PieResponse,
+  StatsResponse,
+} from "../../types/api-types";
 
 export const dashboardAPI = createApi({
   reducerPath: "dashboardApi",
@@ -20,7 +25,12 @@ export const dashboardAPI = createApi({
     bar: builder.query<BarResponse, string>({
       query: (id) => `bar?id=${id}`,
     }),
+
+    line: builder.query<LineResponse, string>({
+      query: (id) => `line?id=${id}`,
+    }),
   }),
 });
 
-export const { useStatsQuery, usePieQuery, useBarQuery } = dashboardAPI;
+export const { useStatsQuery, usePieQuery, useBarQuery, useLineQuery } =
+  dashboardAPI;
