@@ -1,15 +1,14 @@
-import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
+import { Navigate } from "react-router-dom";
 import { DoughnutChart, PieChart } from "../../../components/admin/Charts";
 import Sidebar from "../../../components/admin/Sidebar";
 import { Skeleton } from "../../../components/Loading";
 import { usePieQuery } from "../../../redux/api/dashboardAPI";
 import { StoreState } from "../../../redux/store";
-import { CustomError } from "../../../types/api-types";
 
 const PieCharts = () => {
   const { user } = useSelector((state: StoreState) => state.userReducer);
-  const { isLoading, data, error, isError } = usePieQuery(user?._id!);
+  const { isLoading, data, isError } = usePieQuery(user?._id!);
 
   const categories = data?.charts.productCategories!;
   const stock = data?.charts.stockAvailability!;
@@ -18,7 +17,7 @@ const PieCharts = () => {
   const isAdmin = data?.charts.adminCustomer!;
   const order = data?.charts.orderFullfillment!;
 
-  if (isError) toast.error((error as CustomError).data.message);
+  if (isError) return <Navigate to={"/admin/dashboard"} />;
 
   return (
     <div className="admin-wrapper">

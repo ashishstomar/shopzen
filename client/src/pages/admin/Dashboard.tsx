@@ -1,10 +1,10 @@
 import { useState } from "react";
-import toast from "react-hot-toast";
 import { BiMaleFemale } from "react-icons/bi";
 import { BsSearch } from "react-icons/bs";
 import { FaRegBell } from "react-icons/fa";
 import { HiTrendingDown, HiTrendingUp } from "react-icons/hi";
 import { useSelector } from "react-redux";
+import { Navigate } from "react-router-dom";
 import userImg from "../../assets/images/user.svg";
 import { BarChart, DoughnutChart } from "../../components/admin/Charts";
 import DashboardTable from "../../components/admin/DashboardTable";
@@ -12,20 +12,19 @@ import Sidebar from "../../components/admin/Sidebar";
 import { Skeleton } from "../../components/Loading";
 import { useStatsQuery } from "../../redux/api/dashboardAPI";
 import { StoreState } from "../../redux/store";
-import { CustomError } from "../../types/api-types";
 import { getLastMonths } from "../../utils/features";
 
 const { last6Months } = getLastMonths();
 
 const Dashboard = () => {
   const { user } = useSelector((state: StoreState) => state.userReducer);
-  const { isLoading, data, error, isError } = useStatsQuery(user?._id!);
+  const { isLoading, data, isError } = useStatsQuery(user?._id!);
 
   const [input, setInput] = useState("");
 
   const stats = data?.stats!;
 
-  if (isError) toast.error((error as CustomError).data.message);
+  if (isError) return <Navigate to={"/"} />;
   return (
     <div className="admin-wrapper">
       <Sidebar />
