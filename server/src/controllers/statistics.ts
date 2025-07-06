@@ -242,7 +242,7 @@ export const getPieChart = TryCatch(async (req, res, next) => {
       delivered: deliveredOrder,
     };
 
-    const productCatagories: Record<string, number>[] = await getInventory({
+    const productCategories: Record<string, number>[] = await getInventory({
       categories,
       productCount,
     });
@@ -293,7 +293,7 @@ export const getPieChart = TryCatch(async (req, res, next) => {
     };
     charts = {
       orderFullfillment,
-      productCatagories,
+      productCategories,
       stockAvailability,
       revenueDistribution,
       userAgeGroup,
